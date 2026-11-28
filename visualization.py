@@ -251,13 +251,14 @@ def plot_scenarios(grid: pd.DataFrame, mc: pd.DataFrame, path: Path, pathway: st
 def plot_tornado(table: pd.DataFrame, central: float, path: Path) -> None:
     """Tornado: change in the S2 2030 lowest achievable intensity for each sensitivity case."""
     apply_style()
+    plt.rcParams.update({"font.size": 9})
     data = table.dropna(subset=["delta_min"]).iloc[::-1]
-    figure, axis = plt.subplots(figsize=(5.2, 0.25 * len(data) + 1.0))
+    figure, axis = plt.subplots(figsize=(4.2, 0.26 * len(data) + 1.0))
     colors = [SERIES[7] if d > 0 else SERIES[0] for d in data["delta_min"]]
     axis.barh(range(len(data)), data["delta_min"], color=colors, height=0.6)
     axis.axvline(0, color=TEXT_SECONDARY, lw=0.8)
     axis.set_yticks(range(len(data)), data["case"])
-    axis.set_xlabel(f"Change in lowest achievable intensity vs central {central:.2f} g CO$_2$e/MJ")
+    axis.set_xlabel(f"Change vs central {central:.2f} g CO$_2$e/MJ")
     axis.grid(axis="y", visible=False)
     infeasible = table[~table["feasible"].astype(bool)]["case"].tolist()
     if infeasible:

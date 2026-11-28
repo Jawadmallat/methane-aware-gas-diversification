@@ -12,7 +12,7 @@ SOURCE_LABELS = {
     "iea": "IEA only",
     "edgar": "EDGAR only",
     "climate_trace": "Climate TRACE only",
-    "satellite_2019": "satellite (2019) where informative",
+    "satellite_2019": "satellite only",
 }
 
 
@@ -54,7 +54,7 @@ def single_source_cases(members, params, eu_base, pipeline, year=2030, gwp="gwp1
         result = scenario_analysis.solve_case(supply, components, "bau", year, gwp, demand)
         rows.append(
             {
-                "case": f"emission source: {SOURCE_LABELS[source]}",
+                "case": f"source: {SOURCE_LABELS[source]}",
                 "min_intensity": result.get("intensity", np.nan),
                 "baseline_2024": scenario_analysis.baseline_intensity(eu_base, components, gwp),
                 "feasible": result["feasible"],
