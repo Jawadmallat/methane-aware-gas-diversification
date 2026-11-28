@@ -1,0 +1,107 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[a4paper,margin=1.6cm,columnsep=0.6cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[round,authoryear]{natbib}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
+\setlist{nosep,leftmargin=*}
+\setlength{\bibsep}{0pt}
+\input{numbers}
+
+\title{\vspace{-1.2cm}\Large Methane-aware gas diversification: can the EU replace Russian and Hormuz-exposed gas without raising the footprint of its imports?}
+\author{Adem Ben Njima \and Kenza Gueddas \and Jawad Mallat \and Erdem Sanver\\[2pt]
+\small AIDAMS S5, Research and Emerging Topics in Data Science: Climate Risks, Sustainability Consultant role, December 2026\\
+\small Code and data: \url{https://github.com/Jawadmallat/methane-aware-gas-diversification}}
+\date{\vspace{-0.9cm}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent Since 28 February 2026 the Strait of Hormuz has been closed or restricted, and the EU has legislated a full phase-out of Russian gas by 1 November 2027. We ask which gas suppliers to the EU have the lowest methane intensity, and how EU buyers and regulators, together with US regulators as overseers of the EU's largest LNG supplier, can diversify without increasing the emissions footprint of EU imports. We combine open emission estimates (EDGAR, Climate TRACE, a TROPOMI satellite inversion) with EIA production, Eurostat trade and Global Energy Monitor capacity data, project supply with a back-tested model, and solve a linear programme for the lowest- and highest-intensity import mix in three scenarios. Upstream loss rates differ by more than an order of magnitude, from \LRNorway{} (Norway) to \LRNigeria{} (Nigeria). The EU can meet its 2030 imports below its 2024 intensity in every scenario and in at least \ShareBelowBaselineMin{} of Monte Carlo draws, but the worst feasible mix lies above it. Supplier choice (\ProcurementRange{} g\,CO$_2$e/MJ) matters more than measurement uncertainty (\EpistemicWidth{}) or the scenario (\ScenarioRange{}), and a binding methane-intensity threshold by 2035 would cut more than a procurement criterion alone.
+\end{abstract}
+
+\section{Introduction}
+Two supply shocks have reshaped EU gas imports. Since US and Israeli strikes on Iran on 28 February 2026, the Strait of Hormuz has been closed or restricted; Qatar declared force majeure, strikes put about 12.8\,mtpa of Ras Laffan capacity out of service, and Qatari LNG reaching the EU fell to zero from April to September 2026 \citep{oies2026,thenational2026,eurostat2026}. In parallel, Regulation (EU) 2026/261 bans new Russian gas contracts and all Russian gas imports by 1 November 2027 \citep{eu2026ru}. Replacing these volumes changes the methane footprint of EU imports, because suppliers differ widely in upstream methane losses and in transport distance.
+
+\textbf{Question.} \emph{Which natural gas suppliers to the EU have the lowest methane intensity per unit of production, and how should EU buyers and regulators, and US regulators as overseers of the EU's largest LNG supplier, use that to diversify away from Hormuz-disrupted and Russian gas without increasing the emissions footprint of EU imports?} The original question also treated the US as a buyer. EIA data show that \USShareCanada{} of US imports in 2025 came from Canada by pipeline and none from Russia, so the US enters here as a supplier (\ShareUSofLNG{} of EU LNG in 2024) and as a regulator.
+
+\section{Literature and hypotheses}
+Measurement campaigns find oil and gas methane well above inventories: 2.3\% of US gross production in 2015, about 60\% above the EPA inventory \citep{alvarez2018}, and 0.75--9.63\% across US regions from a million aerial measurements \citep{sherwin2024}. Satellite inversions also depart from reported values in both directions \citep{shen2023}. The IEA estimates country intensities that differ by more than a factor of 100 \citep{iea2026gmt}. Life-cycle studies add liquefaction, shipping and regasification for LNG and compression for pipelines \citep{romanwhite2019,prussi2020}. Global Energy Monitor uses decline rates and new-field data to stress-test supply after Hormuz \citep{ajaz2026}; we formalise and back-test that reasoning. We test three hypotheses. \textbf{H1}: supplier intensities differ by an order of magnitude and the lowest group is the same across sources. \textbf{H2}: without Russian gas and with Hormuz disrupted, the EU can meet 2030 demand at no more than its 2024 import intensity (H0: it cannot). \textbf{H3}: supplier abatement reduces emissions more than re-ordering suppliers.
+
+\section{Data}
+All data are open (accessed 28 November 2026; versions and hashes in the repository). \emph{Trade}: Eurostat imports by country of origin (annual to 2024; monthly to September 2026) and EIA US trade. Of \EUReportedImports{}\,bcm of reported EU imports in 2024, \EUIntraImports{} are intra-EU flows and \EUUnspecifiedImports{} have no stated origin; we use the \EUNamedImports{}\,bcm from named external origins (Norway \ShareNorway, US \ShareUS, Algeria \ShareAlgeria, Russia \ShareRussia, Azerbaijan \ShareAzerbaijan, Qatar \ShareQatar). Austria, Slovakia and Hungary report Russian transit gas as unspecified, so a sensitivity raises Russia to \ShareRussiaUndisclosed. Monthly partners are transit countries (Tunisia, Albania, Türkiye), so 2025--26 results are indicative. \emph{Production}: EIA International (1980--2025, full coverage). \emph{Emissions}: EDGAR 2026 \citep{crippa2026} (IPCC 1.B.2, all oil and gas segments), Climate TRACE production estimates \citep{climatetrace2026}, and the TROPOMI inversion of \citet{shen2023} (2019), used only where its averaging kernel is at least 1; Norway, Qatar and Azerbaijan are not constrained by it. Rank agreement between sources is moderate (Kendall $\tau$ = \TauEdgarTrace{} for EDGAR vs Climate TRACE, \TauEdgarSatellite{} for EDGAR vs satellite). GEM's methane estimates for extraction are Climate TRACE 2022 values mapped to its assets and are not comprehensive, so GEM is used for LNG capacity \citep{gem2026}. \emph{Transport}: JEC Well-to-Tank v5 inputs \citep{prussi2020}, IMO and ICCT methane slip \citep{imo2023,comer2024} and IPCC 2006 factors \citep{ipcc2006}; these values, route lengths and policy dates were typed in by group members from the cited pages, not extracted automatically.
+
+\section{Methodology}
+For supplier $c$ with marketed gas production $P_c$ (bcm) and upstream methane $E^{CH_4}_c$, combined oil-and-gas emissions are allocated to gas by its share $a_c$ of production energy:
+\begin{align}
+MI_c &= a_c E^{CH_4}_c / P_c \quad [\text{t\,CH}_4/\text{bcm}],\\
+LR_c &= MI_c / (\rho_{CH_4} x_{CH_4}) \quad [\%],\\
+CI_c &= (\text{GWP}\cdot a_cE^{CH_4}_c + a_cE^{CO_2}_c)/(P_c\,\text{GCV}_c),\\
+DI_{c,m} &= CI_c(1+f_{c,m}) + T_{c,m},\qquad I_b = \textstyle\sum_c s_{b,c} DI_c,
+\end{align}
+with $\rho_{CH_4}=0.6785$\,kg/m$^3$ (15\,$^\circ$C), $x_{CH_4}=0.90$, GWP100 = 29.8 and GWP20 = 82.5 \citep{forster2021}, $T$ the chain emissions of mode $m$ (pipeline compression and leakage per km; LNG liquefaction, shipping scaled by route length, regasification) and $f$ the gas burned along the chain. Intensities are per MJ of gas (gross calorific value). Upstream CO$_2$ comes from Climate TRACE only. Results labelled \emph{\PortfolioBasis} exclude $T$ until all transport inputs are entered.
+
+\textbf{Supply projection.} Pipeline exporters' production and consumption are projected with the model that won a hold-out back-test over \BacktestCountries{} producers (fit 2009--2018, test 2019--2025): persistence, linear and log-linear trends. Persistence had the lowest error (median \BacktestAPE{} at horizons of 5--7 years). Model-based 80\% intervals covered only \BacktestModelCoverageEighty{} (trend models \BacktestTrendCoverageEighty), so we use empirical error quantiles learned on 2012--2018 forecasts; on 2019--2025 they cover \BacktestCalCoverageEighty{} (80\% nominal) and \BacktestCalCoverageNinetyFive{} (95\%). EU pipeline supply scales with each exporter's exportable gas, capped at its highest annual EU flow since 2015. New LNG equals a share $\kappa$ of the capacity growth of Atlantic exporters (GEM operating plus under-construction capacity applied to 2025 EIA exports).
+
+\textbf{Scenarios} (no probabilities): S1 Russian gas phased out as legislated, Hormuz reopened (Qatar without its damaged trains); S2 Russian phase-out with Hormuz prolonged (no Qatari or Emirati LNG); S3 S2 with a tight LNG market ($\kappa$ = 0.3 instead of 0.5). EU import demand is assumed at 85\% (2030) and 70\% (2035) of 2024. Intensity pathways: business as usual (BAU), pledge-level cuts of 30\% in upstream methane, and a stylised EU Methane Regulation cap at a 0.2\% loss rate from 2035, since a provisional agreement of 19 November 2026 delays importer obligations to 2029--30 and thresholds are not yet set \citep{eu2024mr,eunews2026}.
+
+\textbf{Optimisation.} A linear programme minimises (and maximises) $\sum_i DI_i x_i$ subject to $\sum_i x_i = V$, $0\le x_i\le A_i$ and a 40\% cap on any country's share, which also bounds the Herfindahl index (HHI\,$\le$ cap). Infeasible cases are reported, never relaxed.
+
+\textbf{Uncertainty.} \emph{Epistemic}: each Monte Carlo draw (5{,}000 for suppliers, 300 for the LP grid) picks one emission source for all countries, so source error stays correlated across a portfolio, and samples transport inputs (triangular over source ranges) and route lengths. \emph{Aleatoric}: year-to-year production variation enters through the calibrated supply intervals (80\% band as a sensitivity). \emph{Scenario}: compared, not sampled. Intensities have no ground truth, so there is no hold-out for them; we compare sources instead. Reported bands are 5--95\% of draws, conditional on the model and source set.
+
+\section{Results}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/supplier_intensity.pdf}
+\caption{Intensity of EU gas suppliers in 2024 (\PortfolioBasis), g\,CO$_2$e per MJ. Dots: headline (median of sources); lines: 5--95\% of Monte Carlo draws over emission sources and inputs.}
+\label{fig:suppliers}
+\end{figure*}
+
+\begin{table*}[t]
+\centering\small
+\caption{Main EU suppliers in 2024: share of named imports, range of upstream loss rate across sources, intensity (GWP100 headline [5--95\%] and GWP20) and median rank (1 = lowest).}
+\label{tab:suppliers}
+\input{supplier_table}
+\end{table*}
+
+\textbf{Suppliers (H1).} Loss rates range from \LRNorwayMin--\LRNorwayMax{} for Norway to \LRNigeriaMin--\LRNigeriaMax{} for Nigeria and \LRAlgeriaMin--\LRAlgeriaMax{} for Algeria (Table~\ref{tab:suppliers}, Fig.~\ref{fig:suppliers}). Norway ranks in the top three in \NorwayTopThree{} of draws; the UK and Trinidad follow. Mid-ranked suppliers (Azerbaijan, Qatar, Peru, the US at \LRUSMin--\LRUSMax) overlap. H1 is supported for the extremes but not for the middle of the ranking, where the choice of source decides the order.
+
+\textbf{Portfolio.} The 2024 EU import intensity is \BaselineIntensity{} g\,CO$_2$e/MJ under GWP100 (5--95\%: \BaselineIntensityLow--\BaselineIntensityHigh) and \BaselineIntensityTwenty{} under GWP20, about \BaselineFootprint{}\,Mt\,CO$_2$e per year. Comparing January--September 2026 with 2024 using the same monthly method gives a change of \ObservedChangeTwentySix{}\,g/MJ: the shocks so far have shifted volumes without a clear change in intensity.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.78\textwidth]{figures/scenarios.pdf}
+\caption{Change in EU import intensity vs 2024 (BAU). Bars: lowest to highest feasible mix; dots and whiskers: lowest mix and its 5--95\% range, paired with each draw's own 2024 level.}
+\label{fig:scenarios}
+\end{figure*}
+
+\textbf{Scenarios (H2).} With central supply, \AllFeasible{} scenario cases are feasible. In S2 in 2030, the lowest feasible mix reaches \STwoMin{} g/MJ against \STwoBaseline{} in 2024, but the highest reaches \STwoMax{} (GWP20: \STwoMinTwenty{}, \STwoMaxTwenty{} vs \STwoBaselineTwenty) (Fig.~\ref{fig:scenarios}). The lowest mix stays below the 2024 level in at least \ShareBelowBaselineMin{} of draws and under every single emission source (gap \SourceGapLow{} to \SourceGapHigh{} g/MJ). H0 of H2 is rejected, conditional on demand falling: with demand flat at 2024 the minimum rises to \FlatDemandMin{}. With pipeline supply at the low end of its 80\% band, S2 becomes infeasible (shortfall \LowSupplyShortfall{}\,bcm). Without the Mozambique expansion the minimum rises to \NoMozambiqueMin.
+
+\textbf{What drives the range.} In 2030 (GWP100), the spread between the best and worst feasible mix (\ProcurementRange{} g/MJ) exceeds the 5--95\% width from measurement uncertainty (\EpistemicWidth) and the spread across scenarios (\ScenarioRange). Intensity pathways move the minimum by \PathwayRangeThirty{} in 2030 but \PathwayRangeThirtyFive{} in 2035.
+
+\section{Decarbonization levers}
+Each lever is sized for S2 in 2030 at \(V\) = 85\% of 2024 imports (GWP100; \texttt{levers\_gwp100.csv}).
+\begin{enumerate}
+\item \textbf{Methane criterion in procurement} (buyers, AggregateEU joint purchasing): choosing the lowest-intensity feasible mix instead of a pro-rata mix avoids \LeverProcurement{}\,Mt\,CO$_2$e/yr (\LeverProcurementTwenty{} under GWP20); avoiding the worst mix avoids \LeverWorstMix. The lowest mix stays below the 2024 level under every emission source and in all draws.
+\item \textbf{Supplier abatement} (contracts and engagement): pledge-level cuts by all suppliers save \LeverPledge{}\,Mt/yr on top of the best mix. In 2030 re-ordering suppliers is the larger lever, so H3 is not supported for pledge-level cuts.
+\item \textbf{A binding EU Methane Regulation threshold} (regulators): an enforced 0.2\% cap by 2035 saves \LeverEUMR{}\,Mt/yr, more than the procurement criterion, so H3 holds for a binding threshold; the 2026 delay postpones this lever.
+\item \textbf{US methane rules} (US regulators): a 30\% cut in US upstream methane lowers the EU footprint by \LeverUSRules{}\,Mt/yr through US LNG's share of the best mix.
+\item \textbf{Diversification has a cost}: tightening the country cap from 40\% to 30\% adds \LeverDiversification{}\,Mt/yr, because it forces volumes onto higher-intensity suppliers.
+\item \textbf{Measurement}: the 5--95\% uncertainty is worth \LeverMRV{}\,Mt/yr; MRV clauses (OGMP 2.0 level 5, satellite checks) matter most for mid-ranked suppliers whose order is uncertain.
+\end{enumerate}
+\textbf{Roadmap.} 2026--27: add methane criteria and MRV clauses to new contracts and tenders; prefer verified low-intensity volumes when replacing Russian LNG. 2028--30: use the delayed equivalence rules to require supplier data; target US and Algerian supply chains, where volumes and intensities are both large. 2030--35: support binding intensity thresholds. If the range across sources stays wide, base contracts on measured, supplier-specific intensity rather than country averages.
+
+\section{Limitations and conclusion}
+Results are conditional on demand falling as assumed, on $\kappa$ and on GEM's under-construction LNG coming online by 2030. Emission sources disagree by a factor of about 20 for Norway, satellite coverage misses Norway and Qatar, upstream CO$_2$ rests on one source (it overstates Canadian gas, which affects only the US import side, intensity \USIntensity{}), and allocation by energy share is a convention. Monthly trade data assign transit countries, so the 2026 comparison is indicative. The EU can diversify without raising its import footprint, but only if it chooses suppliers on methane performance: the worst feasible mix would raise it, and the size of the gain depends more on procurement and regulation than on remaining data uncertainty.
+
+\footnotesize
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}
