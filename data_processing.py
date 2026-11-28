@@ -263,7 +263,7 @@ def _edgar_sheet() -> pd.DataFrame:
     """Read the EDGAR CH4 IPCC 2006 sheet from the stored zip."""
     with zipfile.ZipFile(config.DATA_RAW / "edgar/EDGAR_CH4_1970_2025.zip") as archive:
         content = archive.read("EDGAR_CH4_1970_2025.xlsx")
-    return pd.read_excel(io.BytesIO(content), sheet_name="IPCC 2006", header=9)
+    return pd.read_excel(io.BytesIO(content), sheet_name="IPCC 2006", header=9, engine="calamine")
 
 
 def edgar_oil_gas_ch4() -> pd.DataFrame:
