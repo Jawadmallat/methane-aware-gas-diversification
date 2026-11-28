@@ -1,0 +1,209 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\input{numbers}
+
+\definecolor{ink}{HTML}{0B0B0B}
+\definecolor{muted}{HTML}{52514E}
+\definecolor{accent}{HTML}{2A78D6}
+\definecolor{warm}{HTML}{EB6834}
+\setbeamercolor{normal text}{fg=ink,bg=white}
+\setbeamercolor{frametitle}{fg=ink,bg=white}
+\setbeamercolor{title}{fg=ink}
+\setbeamercolor{structure}{fg=accent}
+\setbeamercolor{footline}{fg=muted}
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize items}[circle]
+\setbeamertemplate{footline}{\hfill\scriptsize\color{muted}Methane-aware gas diversification \quad \insertframenumber/\inserttotalframenumber\hspace{1em}\vspace{0.6em}}
+
+\newcommand{\kpi}[2]{{\Large\bfseries\color{accent}#1}\\[-1pt]{\scriptsize\color{muted}#2}}
+
+\title{Methane-aware gas diversification}
+\subtitle{How EU buyers and regulators can replace Russian and Hormuz-exposed gas\\without raising the footprint of imports}
+\author{Adem Ben Njima \and Kenza Gueddas \and Jawad Mallat \and Erdem Sanver}
+\institute{Sustainability Consultant role \textbullet{} AIDAMS S5 Climate Risks}
+\date{December 2026}
+
+\begin{document}
+
+\begin{frame}
+\titlepage
+\end{frame}
+
+\begin{frame}{Executive summary}
+\begin{columns}[T]
+\begin{column}{0.58\textwidth}
+\begin{itemize}
+\item \textbf{Suppliers differ more than tenfold.} Upstream methane loss rates run from \LRNorway{} (Norway) to \LRNigeria{} (Nigeria); the US is at \LRUS.
+\item \textbf{The EU can diversify without raising its footprint,} even with Russia out and Hormuz shut, in all scenarios and draws.
+\item \textbf{But only by choosing on methane.} The worst feasible 2030 mix is \emph{above} today's intensity; the best is well below.
+\item \textbf{Supplier choice is the largest near-term lever,} larger than data uncertainty; a binding EU methane threshold is the largest by 2035.
+\end{itemize}
+\end{column}
+\begin{column}{0.38\textwidth}
+\centering
+\kpi{\LeverProcurement{} Mt}{CO$_2$e per year avoided in 2030 by a methane criterion in procurement (about \texteuro\LeverProcurementEurEighty{} bn at \texteuro80/t)}\\[10pt]
+\kpi{\LeverEUMR{} Mt}{per year from an enforced EU intensity cap by 2035}\\[10pt]
+\kpi{\ProcurementRange{} g/MJ}{gap between best and worst feasible 2030 mix}
+\end{column}
+\end{columns}
+\vfill
+{\scriptsize\color{muted} GWP100, scenario S2 (Russia out, Hormuz prolonged), intensity basis: \PortfolioBasis.}
+\end{frame}
+
+\begin{frame}{2026: two shocks hit EU gas supply at once}
+\begin{columns}[T]
+\begin{column}{0.5\textwidth}
+\textbf{Strait of Hormuz} (since 28 Feb 2026)
+\begin{itemize}
+\item Qatari LNG to the EU: zero from April to September 2026
+\item About 12.8 mtpa of Ras Laffan capacity damaged
+\item Direct EU exposure small (Qatar \ShareQatar{} of 2024 imports); the real effect is competition with Asia for LNG
+\end{itemize}
+\textbf{Russian phase-out} (Regulation (EU) 2026/261)
+\begin{itemize}
+\item No Russian gas after 1 November 2027
+\item Russia was \ShareRussia{} of 2024 named imports (up to \ShareRussiaUndisclosed{} if undisclosed transit gas is Russian)
+\end{itemize}
+\end{column}
+\begin{column}{0.46\textwidth}
+\textbf{EU 2024 import mix} (\EUNamedImports{} bcm, named origins)\\[4pt]
+\begin{tabular}{lr}
+\toprule
+Norway & \ShareNorway \\
+United States & \ShareUS \\
+Algeria & \ShareAlgeria \\
+Russia & \ShareRussia \\
+Azerbaijan & \ShareAzerbaijan \\
+Qatar & \ShareQatar \\
+\bottomrule
+\end{tabular}\\[6pt]
+{\scriptsize\color{muted}The US buys \USShareCanada{} of its imports from Canada: it matters here as the EU's largest LNG supplier (\ShareUSofLNG{} of EU LNG) and as a regulator.}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Who supplies the lowest-methane gas?}
+\begin{columns}[c]
+\begin{column}{0.66\textwidth}
+\includegraphics[width=\textwidth]{figures/supplier_intensity.pdf}
+\end{column}
+\begin{column}{0.32\textwidth}
+\small
+\begin{itemize}
+\item Norway ranks top three in \NorwayTopThree{} of draws
+\item Algeria, Nigeria and Libya are the most intensive large suppliers
+\item The middle of the ranking (Azerbaijan, Qatar, US) depends on which emission inventory is used
+\end{itemize}
+{\scriptsize\color{muted}Dots: headline; lines: 5--95\% over sources (EDGAR, Climate TRACE, satellite) and inputs.}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Can the EU replace Russian and Gulf gas without a higher footprint?}
+\begin{columns}[c]
+\begin{column}{0.64\textwidth}
+\includegraphics[width=\textwidth]{figures/scenarios.pdf}
+\end{column}
+\begin{column}{0.34\textwidth}
+\small
+\begin{itemize}
+\item \textbf{Yes, if it chooses:} the best 2030 mix is \STwoMin{} vs \STwoBaseline{} g/MJ today (S2)
+\item \textbf{No, if it does not:} the worst feasible mix reaches \STwoMax
+\item Holds under every emission source, in at least \ShareBelowBaselineMin{} of draws
+\item Needs demand to fall: with flat demand the best mix is \FlatDemandMin
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{What moves the needle: levers sized for 2030}
+\centering\small
+\resizebox{\textwidth}{!}{\begin{tabular}{llrr}
+\toprule
+Lever & Who acts & Mt CO$_2$e/yr & \texteuro bn/yr at \texteuro80/t \\
+\midrule
+Methane criterion in procurement (vs pro-rata) & EU buyers, AggregateEU & \LeverProcurement & \LeverProcurementEurEighty \\
+Avoid the worst feasible mix & EU buyers & \LeverWorstMix & \LeverWorstMixEurEighty \\
+Binding EU intensity cap by 2035 & EU regulators & \LeverEUMR & \LeverEUMREurEighty \\
+Supplier abatement, pledge level ($-$30\%) & Suppliers via contracts & \LeverPledge & \LeverPledgeEurEighty \\
+US methane rules ($-$30\% US upstream) & US regulators & \LeverUSRules & \LeverUSRulesEurEighty \\
+\midrule
+Cost of tighter diversification (cap 30\% vs 40\%) & EU security policy & $+$\LeverDiversification & $+$\LeverDiversificationEurEighty \\
+\bottomrule
+\end{tabular}}\\[8pt]
+\raggedright{\scriptsize\color{muted}S2 2030, GWP100, \PortfolioBasis{} intensity. Euro values are illustrative shadow values: upstream emissions of imported gas are not priced in the EU ETS. Under GWP20 the procurement lever is \LeverProcurementTwenty{} Mt.}
+\end{frame}
+
+\begin{frame}{Roadmap for EU buyers and regulators}
+\begin{columns}[T]
+\begin{column}{0.32\textwidth}
+\textbf{\color{accent}2026--27: contract now}
+\begin{itemize}\small
+\item Methane criteria and MRV clauses in all new contracts and joint tenders
+\item Replace Russian LNG with verified low-intensity volumes first
+\end{itemize}
+\end{column}
+\begin{column}{0.32\textwidth}
+\textbf{\color{accent}2028--30: verify}
+\begin{itemize}\small
+\item Use the delayed equivalence rules (MRV from 2029) to require supplier data
+\item Focus on US and Algerian chains: large volumes and high intensity
+\end{itemize}
+\end{column}
+\begin{column}{0.32\textwidth}
+\textbf{\color{accent}2030--35: regulate}
+\begin{itemize}\small
+\item Set binding intensity thresholds (largest lever by 2035)
+\item Work with US regulators: US rules lower the EU footprint directly
+\end{itemize}
+\end{column}
+\end{columns}
+\vfill
+{\small \textbf{Diversification and methane pull in opposite directions:} each tightening of the country cap forces volumes to higher-intensity suppliers, so set security caps knowingly.}
+\end{frame}
+
+\begin{frame}{If the range is wide, which decision changes?}
+\begin{columns}[c]
+\begin{column}{0.52\textwidth}
+{\scriptsize\color{muted}Lowest achievable S2 2030 intensity: change by case}\\
+\includegraphics[width=\textwidth]{figures/tornado_s2_2030.pdf}
+\end{column}
+\begin{column}{0.46\textwidth}
+\small
+\begin{itemize}
+\item Data uncertainty (5--95\%: \EpistemicWidth{} g/MJ) is smaller than the procurement lever (\ProcurementRange): the direction of the advice does not change
+\item It \emph{does} change the order of mid-ranked suppliers: buy on measured, supplier-specific intensity, not on country averages
+\item Low pipeline supply (80\% band) makes S2 2030 infeasible by \LowSupplyShortfall{} bcm: security, not methane, binds first
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Risks, limitations and next steps}
+\begin{columns}[T]
+\begin{column}{0.5\textwidth}
+\textbf{What the results depend on}
+\begin{itemize}\small
+\item Demand falling (85\% of 2024 by 2030), new Atlantic LNG online by 2030, EU capture of half of it
+\item Emission inventories that disagree by a factor of about 20 for Norway; satellites do not see Norway or Qatar
+\item Upstream CO$_2$ from one source; energy-share allocation of oil and gas emissions
+\end{itemize}
+\end{column}
+\begin{column}{0.46\textwidth}
+\textbf{What we would do next}
+\begin{itemize}\small
+\item Add operator-level MRV data (OGMP 2.0) as it becomes available
+\item Re-run with IEA 2026 estimates and full transport chains
+\item Extend to Asian buyers' competition explicitly
+\end{itemize}
+\vfill
+{\scriptsize\color{muted}Code, data and every number: github.com/Jawadmallat/methane-aware-gas-diversification}
+\end{column}
+\end{columns}
+\end{frame}
+
+\end{document}
