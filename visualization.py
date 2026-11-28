@@ -140,3 +140,129 @@ def plot_source_comparison(table: pd.DataFrame, path: Path, top: int = 12) -> No
         axis.set_xlabel("kt CH$_4$ per year (log scale)")
         axis.legend(loc="upper left", bbox_to_anchor=(0, -0.16), fontsize=6.5)
     save(figure, path)
+
+
+MODE_STYLE = {"pipeline": (SERIES[0], "o", "Pipeline"), "lng": (SERIES[1], "s", "LNG")}
+
+
+def plot_supplier_intensity(summary: pd.DataFrame, path: Path, basis: str) -> None:
+    """Key figure 1: supplier intensity (headline dot, 5-95% band) under GWP100 and GWP20."""
+    apply_style()
+    data = summary.dropna(subset=["di_gwp100_headline"]).sort_values(
+        "di_gwp100_headline", ascending=False
+    )
+    labels = [
+        f"{n} ({'LNG' if m == 'lng' else 'pipeline'})"
+        for n, m in zip(data["name"], data["mode"], strict=True)
+    ]
+    y = list(range(len(data)))
+    figure, axes = plt.subplots(1, 2, figsize=(6.6, 0.22 * len(data) + 1.2), sharey=True)
+    for axis, gwp, title in ((axes[0], "gwp100", "GWP100"), (axes[1], "gwp20", "GWP20")):
+        for mode, (color, marker, label) in MODE_STYLE.items():
+            rows = [i for i, m in enumerate(data["mode"]) if m == mode]
+            sub = data.iloc[rows]
+            axis.hlines(
+                rows,
+                sub[f"di_{gwp}_p05"],
+                sub[f"di_{gwp}_p95"],
+                color=color,
+                linewidth=1.4,
+                alpha=0.6,
+            )
+            axis.scatter(
+                sub[f"di_{gwp}_headline"],
+                rows,
+                color=color,
+                marker=marker,
+                s=22,
+                edgecolor="white",
+                linewidth=0.6,
+                zorder=3,
+                label=label,
+            )
+        axis.set_title(title, fontsize=8, loc="left", color=TEXT)
+        axis.set_xlabel(f"g CO$_2$e per MJ ({basis})")
+        axis.grid(axis="y", visible=False)
+        axis.set_xlim(left=0)
+    axes[0].set_yticks(y, labels)
+    axes[0].legend(loc="upper right", fontsize=7)
+    save(figure, path)
+
+
+def plot_scenarios(grid: pd.DataFrame, mc: pd.DataFrame, path: Path, pathway: str = "bau") -> None:
+    """Key figure 2: change in import intensity vs 2024 for the lowest and highest feasible mix.
+
+    Bars span the lowest to the highest intensity mix (headline); dots and whiskers show the
+    lowest mix with its 5-95% Monte Carlo range, paired with each draw's own 2024 baseline.
+    """
+    apply_style()
+    figure, axes = plt.subplots(1, 2, figsize=(6.6, 2.8))
+    figure.subplots_adjust(wspace=0.3)
+    for axis, gwp, title in ((axes[0], "gwp100", "GWP100"), (axes[1], "gwp20", "GWP20")):
+        rows = grid[grid["gwp"].eq(gwp) & grid["pathway"].eq(pathway)].reset_index(drop=True)
+        draws = mc[mc["gwp"].eq(gwp)]
+        axis.axhline(0, color=TEXT_SECONDARY, lw=1, ls="--")
+        axis.text(
+            len(rows) - 0.45,
+            0,
+            "2024 level",
+            ha="right",
+            va="bottom",
+            fontsize=6.5,
+            color=TEXT_SECONDARY,
+        )
+        labels = []
+        for x, row in rows.iterrows():
+            base = row["baseline_2024"]
+            axis.vlines(
+                x,
+                row["min_intensity"] - base,
+                row["max_intensity"] - base,
+                color=SERIES[1],
+                lw=6,
+                alpha=0.35,
+                label="Lowest to highest feasible mix" if x == 0 else None,
+            )
+            sub = draws[draws["scenario"].eq(row["scenario"]) & draws["year"].eq(row["year"])]
+            low, high = sub["min_minus_baseline"].quantile([0.05, 0.95])
+            axis.vlines(x, low, high, color=SERIES[0], lw=1.4)
+            axis.scatter(
+                x,
+                row["min_intensity"] - base,
+                color=SERIES[0],
+                s=22,
+                zorder=3,
+                edgecolor="white",
+                linewidth=0.6,
+                label="Lowest-intensity mix (5-95%)" if x == 0 else None,
+            )
+            labels.append(f"{row['scenario'][:2]}\n{row['year']}")
+        axis.set_xticks(range(len(rows)), labels)
+        axis.set_xlim(-0.6, len(rows) - 0.4)
+        axis.set_title(title, fontsize=8, loc="left", color=TEXT)
+        axis.grid(axis="x", visible=False)
+    axes[0].set_ylabel("Change vs 2024 (g CO$_2$e per MJ)")
+    handles, labels = axes[0].get_legend_handles_labels()
+    figure.legend(
+        handles, labels, loc="lower center", ncol=2, fontsize=6.5, bbox_to_anchor=(0.5, -0.06)
+    )
+    save(figure, path)
+
+
+def plot_tornado(table: pd.DataFrame, central: float, path: Path) -> None:
+    """Tornado: change in the S2 2030 lowest achievable intensity for each sensitivity case."""
+    apply_style()
+    data = table.dropna(subset=["delta_min"]).iloc[::-1]
+    figure, axis = plt.subplots(figsize=(5.2, 0.25 * len(data) + 1.0))
+    colors = [SERIES[7] if d > 0 else SERIES[0] for d in data["delta_min"]]
+    axis.barh(range(len(data)), data["delta_min"], color=colors, height=0.6)
+    axis.axvline(0, color=TEXT_SECONDARY, lw=0.8)
+    axis.set_yticks(range(len(data)), data["case"])
+    axis.set_xlabel(f"Change in lowest achievable intensity vs central {central:.2f} g CO$_2$e/MJ")
+    axis.grid(axis="y", visible=False)
+    infeasible = table[~table["feasible"].astype(bool)]["case"].tolist()
+    if infeasible:
+        axis.set_title(
+            "Infeasible: " + "; ".join(infeasible), fontsize=7, loc="left", color=TEXT_SECONDARY
+        )
+    save(figure, path)
