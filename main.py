@@ -11,6 +11,8 @@ import data_download
 import data_processing
 import intensity
 import portfolio
+import scenario_analysis
+import scenarios
 import supply_projection
 import transport
 import visualization
@@ -181,6 +183,31 @@ def run_projection(year: int) -> pd.DataFrame:
     return availability
 
 
+def run_scenarios(
+    year: int, members: pd.DataFrame, params: pd.DataFrame | None, pipeline: pd.DataFrame
+) -> None:
+    """Scenario grid (headline and Monte Carlo), share-cap frontier and sensitivities."""
+    eu_base = data_processing.eu_supplier_shares(year)
+    universe = scenario_analysis.supplier_universe(eu_base)
+    components = transport.headline(universe, intensity.headline_upstream(members), params)
+    grid, mixes = scenario_analysis.headline_grid(eu_base, pipeline, components)
+    grid.to_csv(config.TABLES / "scenario_results.csv", index=False)
+    mixes.to_csv(config.TABLES / "scenario_min_mix.csv", index=False)
+    n_draws = 300
+    draws = transport.delivered_draws(universe, members, params, intensity.ENSEMBLE, n=n_draws)
+    mc = scenario_analysis.monte_carlo_grid(eu_base, pipeline, draws, n_draws)
+    scenario_analysis.summarise_monte_carlo(mc).to_csv(
+        config.TABLES / "scenario_monte_carlo.csv", index=False
+    )
+    frontier = scenario_analysis.frontier(
+        eu_base, pipeline, components, scenarios.SCENARIOS[1], 2030
+    )
+    frontier.to_csv(config.TABLES / "share_cap_frontier.csv", index=False)
+    scenario_analysis.sensitivities(eu_base, pipeline, components, 2030).to_csv(
+        config.TABLES / "scenario_sensitivities.csv", index=False
+    )
+
+
 def main() -> None:
     """Run each analysis stage in order."""
     args = parse_args()
@@ -202,7 +229,9 @@ def main() -> None:
     print("Computing portfolio intensities")
     run_portfolio(config.BASE_YEAR, members, params)
     print("Projecting supply")
-    run_projection(config.BASE_YEAR)
+    pipeline = run_projection(config.BASE_YEAR)
+    print("Running scenarios")
+    run_scenarios(config.BASE_YEAR, members, params, pipeline)
 
 
 if __name__ == "__main__":
