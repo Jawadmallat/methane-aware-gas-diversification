@@ -27,3 +27,4 @@ slip_lpdf_measured,"Measured mean methane slip of LPDF 4-stroke ships (L4 ships)
 us_feedgas_pipeline,"Average pipeline distance from US production to the LNG terminal",km,,,,NETL2019,"Section 3, printed p. 4 (PDF p. 12)",,,
 pipe_ch4_low_factor,"Low end of pipeline methane loss as a multiple of the JEC central value",multiple,,0.5,,ASSUMPTION,"No source gives a lower bound; assumed",,assumption,
 feedgas_pipeline_other,"Pipeline distance from field to liquefaction plant for non-US LNG exporters",km,50,300,1000,ASSUMPTION,"No consistent source across exporters; assumed range",,assumption,
+decline_rate_post_peak_gas,"Observed post-peak cumulative annual decline rate (CADR) of conventional natural gas fields: the all-fields figure (central) and the lowest and highest of the field-type rows (low, high)",percent per year,,,,IEA2025DR,"Table 2, Observed post-peak CADR of conventional natural gas fields (PDF p. 44)",,,
