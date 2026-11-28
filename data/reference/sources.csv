@@ -1,0 +1,10 @@
+source_id,citation,url
+JEC_APP1,"Prussi M., Yugo M., Padella M., Edwards R., Lonza L., De Prada L. (2020). JEC Well-to-Tank report v5: Annexes. EUR 30269 EN, Publications Office of the EU. doi:10.2760/06704",https://publications.jrc.ec.europa.eu/repository/bitstream/JRC119036/JRC119036_02.pdf
+JEC_MAIN,"Prussi M., Yugo M., De Prada L., Padella M., Edwards R., Lonza L. (2020). JEC Well-to-Tank report v5. EUR 30269 EN, Publications Office of the EU. doi:10.2760/959137",https://publications.jrc.ec.europa.eu/repository/bitstream/JRC119036/JRC119036_01.pdf
+NETL2019,"Roman-White S. et al. (2019). Life Cycle Greenhouse Gas Perspective on Exporting Liquefied Natural Gas from the United States: 2019 Update. DOE/NETL-2019/2041.",https://www.energy.gov/sites/prod/files/2019/09/f66/2019%20NETL%20LCA-GHG%20Report.pdf
+IPCC2006,"IPCC (2006). 2006 IPCC Guidelines for National Greenhouse Gas Inventories, Volume 2 Energy, Chapter 1 Introduction.",https://www.ipcc-nggip.iges.or.jp/public/2006gl/pdf/2_Volume2/V2_1_Ch1_Introduction.pdf
+IMO2023,"IMO (2023). Guidelines on life cycle GHG intensity of marine fuels (LCA Guidelines), resolution MEPC.376(80), MEPC 80/17/Add.1 Annex 14.",https://wwwcdn.imo.org/localresources/en/OurWork/Environment/Documents/annex/MEPC%2080/Annex%2014.pdf
+ICCT2024,"Comer B. et al. (2024). Fugitive and Unburned Methane Emissions from Ships (FUMES). ICCT.",https://theicct.org/wp-content/uploads/2023/11/ID-64-%E2%80%93-FUMES-ships-Report-A4-60037-FV.pdf
+SEADIST,"Sea-distances.org port-to-port distance calculator (accessed by the group, date recorded per row).",https://sea-distances.org
+GEM_GGIT,"Global Energy Monitor (2025). Global Gas Infrastructure Tracker, Pipelines, November 2025 release (length field), or the operator's official route length.",https://globalenergymonitor.org/projects/global-gas-infrastructure-tracker/
+ASSUMPTION,"Stated modelling assumption (not from a source); tested in the sensitivity analysis.",

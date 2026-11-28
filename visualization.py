@@ -41,8 +41,8 @@ def apply_style() -> None:
 def save(figure: plt.Figure, path: Path) -> None:
     """Save a figure as PDF (for LaTeX) and PNG (for previews), then close it."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    figure.savefig(path.with_suffix(".pdf"))
-    figure.savefig(path.with_suffix(".png"))
+    figure.savefig(path.with_suffix(".pdf"), metadata={"CreationDate": None})
+    figure.savefig(path.with_suffix(".png"), metadata={"Software": None})
     plt.close(figure)
 
 

@@ -10,6 +10,7 @@ import data_audit
 import data_download
 import data_processing
 import intensity
+import transport
 import visualization
 
 
@@ -58,6 +59,26 @@ def run_intensity(year: int, eu_suppliers: list[str]) -> pd.DataFrame:
     return members
 
 
+def run_transport(year: int, members: pd.DataFrame) -> pd.DataFrame | None:
+    """Compute delivered intensity by supplier and mode, or report missing parameters."""
+    params = transport.load_parameters()
+    missing = transport.missing_parameters(params)
+    status = pd.DataFrame({"missing_parameter": missing})
+    status.to_csv(config.TABLES / "transport_missing_parameters.csv", index=False)
+    if missing:
+        print(
+            f"  transport parameters pending ({len(missing)} missing): delivered intensity skipped"
+        )
+        return None
+    suppliers = data_processing.eu_supplier_shares(year)[["iso3", "mode"]]
+    suppliers = pd.concat([suppliers, pd.DataFrame({"iso3": ["CAN"], "mode": ["pipeline"]})])
+    draws = transport.delivered_draws(suppliers, members, params, intensity.ENSEMBLE)
+    top = transport.headline(suppliers, intensity.headline_upstream(members), params)
+    summary = transport.summarise(draws, top)
+    summary.to_csv(config.TABLES / "delivered_intensity.csv", index=False)
+    return summary
+
+
 def main() -> None:
     """Run each analysis stage in order."""
     args = parse_args()
@@ -72,7 +93,9 @@ def main() -> None:
     run_audit(config.BASE_YEAR)
     print("Computing upstream intensities")
     eu_suppliers = data_processing.eu_supplier_shares(config.BASE_YEAR)["iso3"].unique().tolist()
-    run_intensity(config.BASE_YEAR, eu_suppliers + ["CAN"])
+    members = run_intensity(config.BASE_YEAR, eu_suppliers + ["CAN"])
+    print("Computing delivered intensities")
+    run_transport(config.BASE_YEAR, members)
 
 
 if __name__ == "__main__":

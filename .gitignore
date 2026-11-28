@@ -32,3 +32,6 @@ __pycache__/
 *.snm
 *.synctex.gz
 *.toc
+
+# Sync-conflict copies (e.g. "file 2.ext")
+* 2.*

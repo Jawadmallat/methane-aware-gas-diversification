@@ -138,6 +138,16 @@ def summary(members: pd.DataFrame, headline: str = "iea") -> pd.DataFrame:
     return out.sort_values("mi_headline").reset_index()
 
 
+def headline_upstream(members: pd.DataFrame, headline: str = "iea") -> pd.DataFrame:
+    """Return headline upstream CH4 and CO2 (g/MJ) per country: IEA if present, else median."""
+    ensemble = members[members["source"].isin(ENSEMBLE)]
+    median = ensemble.groupby("iso3")[["ch4_g_per_mj", "co2_g_per_mj"]].median()
+    chosen = ensemble[ensemble["source"].eq(headline)].set_index("iso3")
+    out = median.copy()
+    out.loc[chosen.index, "ch4_g_per_mj"] = chosen["ch4_g_per_mj"]
+    return out.reset_index()
+
+
 def rank_agreement(members: pd.DataFrame, countries: list[str]) -> pd.DataFrame:
     """Kendall's tau between every pair of sources over the countries both cover."""
     wide = members[members["iso3"].isin(countries)].pivot_table(
