@@ -150,46 +150,56 @@ def chain_for_supplier(d: pd.DataFrame, iso3: str, mode: str, routes: pd.DataFra
     return {"fuel": chain["fuel"], "co2": chain["co2"] * to_gcv, "ch4": chain["ch4"] * to_gcv}
 
 
-def upstream_by_member(members: pd.DataFrame, ensemble: tuple[str, ...]) -> dict:
-    """Map each country to its upstream (CH4, CO2) g/MJ pairs, one per ensemble member."""
-    rows = members[members["source"].isin(ensemble)].dropna(subset=["ch4_g_per_mj"])
-    return {
-        iso3: group[["ch4_g_per_mj", "co2_g_per_mj"]].to_numpy()
-        for iso3, group in rows.groupby("iso3")
-    }
+def upstream_picks(
+    members: pd.DataFrame, ensemble: tuple[str, ...], iso3: str, chosen: np.ndarray, rng
+) -> np.ndarray:
+    """Return (CH4, CO2) g/MJ per draw for one country, following the draw's chosen source.
+
+    If the country lacks the chosen source, one of its available sources is used instead.
+    """
+    rows = members[members["source"].isin(ensemble) & members["iso3"].eq(iso3)]
+    rows = rows.dropna(subset=["ch4_g_per_mj"]).set_index("source")
+    values = rows[["ch4_g_per_mj", "co2_g_per_mj"]]
+    fallback = values.to_numpy()[rng.integers(0, len(values), len(chosen))]
+    picked = values.reindex(chosen).to_numpy()
+    return np.where(np.isnan(picked), fallback, picked)
 
 
 def delivered_draws(
     suppliers: pd.DataFrame,
     members: pd.DataFrame,
-    params: pd.DataFrame,
+    params: pd.DataFrame | None,
     ensemble: tuple[str, ...],
     n: int = 5000,
     seed: int = config.RANDOM_SEED,
 ) -> pd.DataFrame:
     """Monte Carlo draws of delivered intensity for every supplier-mode pair.
 
-    Each draw picks one upstream source at random (epistemic ensemble), samples the chain
-    parameters and the route length, and returns g CO2e per MJ (GCV) under both GWPs.
+    Each draw picks one emission source for all countries (so source errors stay
+    correlated across a portfolio), samples the chain parameters and route lengths, and
+    returns g CO2e per MJ (GCV) under both GWPs. With params=None the chain is set to zero
+    (upstream-only intensity).
     """
     rng = np.random.default_rng(seed)
-    draws = sample_parameters(params, n, rng)
-    routes = load_routes()
-    upstream = upstream_by_member(members, ensemble)
+    available = [s for s in ensemble if s in set(members["source"])]
+    chosen = rng.choice(available, n)
+    draws = sample_parameters(params, n, rng) if params is not None else None
+    routes = load_routes() if params is not None else None
+    covered = set(members.loc[members["source"].isin(ensemble), "iso3"])
     frames = []
     for iso3, mode in suppliers[["iso3", "mode"]].drop_duplicates().itertuples(index=False):
-        if iso3 not in upstream:
+        if iso3 not in covered:
             continue
-        options = upstream[iso3]
-        picks = options[rng.integers(0, len(options), n)]
-        chain = chain_for_supplier(draws, iso3, mode, routes, rng)
-        frame = pd.DataFrame({"draw": np.arange(n), "iso3": iso3, "mode": mode})
+        picks = upstream_picks(members, ensemble, iso3, chosen, rng)
+        frame = pd.DataFrame({"draw": np.arange(n), "iso3": iso3, "mode": mode, "source": chosen})
         frame["up_ch4"], frame["up_co2"] = picks[:, 0], picks[:, 1]
-        frame["chain_fuel"], frame["chain_co2"], frame["chain_ch4"] = (
-            chain["fuel"].to_numpy(),
-            chain["co2"].to_numpy(),
-            chain["ch4"].to_numpy(),
-        )
+        if draws is None:
+            frame["chain_fuel"] = frame["chain_co2"] = frame["chain_ch4"] = 0.0
+        else:
+            chain = chain_for_supplier(draws, iso3, mode, routes, rng)
+            frame["chain_fuel"] = chain["fuel"].to_numpy()
+            frame["chain_co2"] = chain["co2"].to_numpy()
+            frame["chain_ch4"] = chain["ch4"].to_numpy()
         frames.append(frame)
     return add_delivered(pd.concat(frames, ignore_index=True))
 
@@ -222,21 +232,25 @@ def summarise(draws: pd.DataFrame, headline: pd.DataFrame) -> pd.DataFrame:
 
 
 def headline(
-    suppliers: pd.DataFrame, upstream_headline: pd.DataFrame, params: pd.DataFrame
+    suppliers: pd.DataFrame, upstream_headline: pd.DataFrame, params: pd.DataFrame | None
 ) -> pd.DataFrame:
     """Headline DI: headline upstream intensity, central parameters, mid-route length.
 
-    `upstream_headline` has iso3, ch4_g_per_mj and co2_g_per_mj.
+    `upstream_headline` has iso3, ch4_g_per_mj and co2_g_per_mj. With params=None the
+    chain is set to zero (upstream-only intensity).
     """
-    central = central_parameters(params)
-    routes = load_routes()
+    central = central_parameters(params) if params is not None else None
+    routes = load_routes() if params is not None else None
     rng = np.random.default_rng(0)
     up = upstream_headline.set_index("iso3")
     rows = []
     for iso3, mode in suppliers[["iso3", "mode"]].drop_duplicates().itertuples(index=False):
         if iso3 not in up.index:
             continue
-        chain = chain_for_supplier(central, iso3, mode, routes, rng)
+        zero = {"fuel": pd.Series([0.0]), "co2": pd.Series([0.0]), "ch4": pd.Series([0.0])}
+        chain = (
+            chain_for_supplier(central, iso3, mode, routes, rng) if central is not None else zero
+        )
         rows.append(
             {
                 "iso3": iso3,
