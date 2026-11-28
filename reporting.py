@@ -166,7 +166,11 @@ def supplier_table(top: int = 12) -> str:
             f"[{fmt(row.di_gwp100_p05, 1)}, {fmt(row.di_gwp100_p95, 1)}] & "
             f"{fmt(row.di_gwp20_headline, 1)} & {fmt(row.rank_median, 0)} \\\\"
         )
-    return "\n".join(rows) + "\n"
+    head = (
+        "\\begin{tabular}{lrrrrr}\n\\toprule\n"
+        "Supplier (mode) & Share & Loss rate (\\%) & GWP100 & GWP20 & Rank \\\\\n\\midrule\n"
+    )
+    return head + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n"
 
 
 def write(targets: tuple[Path, ...]) -> None:
