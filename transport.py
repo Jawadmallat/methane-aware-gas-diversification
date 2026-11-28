@@ -268,4 +268,5 @@ def headline(
         for part in ("upstream", "chain", "di")
         for name in ("gwp100", "gwp20")
     }
-    return table[["iso3", "mode", "chain_fuel", *renamed]].rename(columns=renamed)
+    components = ["up_ch4", "up_co2", "chain_fuel", "chain_co2", "chain_ch4"]
+    return table[["iso3", "mode", *components, *renamed]].rename(columns=renamed)
