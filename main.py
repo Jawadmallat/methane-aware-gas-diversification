@@ -15,6 +15,7 @@ import scenario_analysis
 import scenarios
 import supply_projection
 import transport
+import uncertainty
 import visualization
 
 
@@ -75,16 +76,19 @@ def transport_parameters() -> pd.DataFrame | None:
     return params
 
 
-def run_transport(year: int, members: pd.DataFrame, params: pd.DataFrame | None) -> None:
-    """Compute delivered intensity by supplier and mode when parameters are available."""
-    if params is None:
-        return
+def run_supplier_intensity(
+    year: int, members: pd.DataFrame, params: pd.DataFrame | None
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Supplier intensity (delivered if parameters exist, else upstream) with 5-95% bands."""
     suppliers = data_processing.eu_supplier_shares(year)[["iso3", "mode"]]
-    suppliers = pd.concat([suppliers, pd.DataFrame({"iso3": ["CAN"], "mode": ["pipeline"]})])
     draws = transport.delivered_draws(suppliers, members, params, intensity.ENSEMBLE)
     top = transport.headline(suppliers, intensity.headline_upstream(members), params)
     summary = transport.summarise(draws, top)
-    summary.to_csv(config.TABLES / "delivered_intensity.csv", index=False)
+    summary.insert(2, "basis", "delivered" if params is not None else "upstream")
+    names = data_processing.countries().set_index("iso3")["name"]
+    summary.insert(1, "name", summary["iso3"].map(names))
+    summary.to_csv(config.TABLES / "supplier_intensity.csv", index=False)
+    return summary, draws
 
 
 def us_import_shares(year: int) -> pd.DataFrame:
@@ -185,7 +189,7 @@ def run_projection(year: int) -> pd.DataFrame:
 
 def run_scenarios(
     year: int, members: pd.DataFrame, params: pd.DataFrame | None, pipeline: pd.DataFrame
-) -> None:
+) -> dict:
     """Scenario grid (headline and Monte Carlo), share-cap frontier and sensitivities."""
     eu_base = data_processing.eu_supplier_shares(year)
     universe = scenario_analysis.supplier_universe(eu_base)
@@ -196,6 +200,7 @@ def run_scenarios(
     n_draws = 300
     draws = transport.delivered_draws(universe, members, params, intensity.ENSEMBLE, n=n_draws)
     mc = scenario_analysis.monte_carlo_grid(eu_base, pipeline, draws, n_draws)
+    mc.to_csv(config.TABLES / "scenario_monte_carlo_draws.csv", index=False)
     scenario_analysis.summarise_monte_carlo(mc).to_csv(
         config.TABLES / "scenario_monte_carlo.csv", index=False
     )
@@ -203,9 +208,31 @@ def run_scenarios(
         eu_base, pipeline, components, scenarios.SCENARIOS[1], 2030
     )
     frontier.to_csv(config.TABLES / "share_cap_frontier.csv", index=False)
-    scenario_analysis.sensitivities(eu_base, pipeline, components, 2030).to_csv(
-        config.TABLES / "scenario_sensitivities.csv", index=False
+    sensitivity = scenario_analysis.sensitivities(eu_base, pipeline, components, 2030)
+    sensitivity.to_csv(config.TABLES / "scenario_sensitivities.csv", index=False)
+    return {"grid": grid, "mc": mc, "sensitivity": sensitivity, "eu_base": eu_base}
+
+
+def run_uncertainty(
+    members, params, pipeline, supplier_summary, supplier_draws, results: dict
+) -> None:
+    """Rank stability, single-source cases, tornado, uncertainty split and key figures."""
+    basis = "delivered" if params is not None else "upstream only"
+    uncertainty.rank_stability(supplier_draws).to_csv(
+        config.TABLES / "rank_stability.csv", index=False
     )
+    sources = uncertainty.single_source_cases(members, params, results["eu_base"], pipeline)
+    sources.to_csv(config.TABLES / "single_source_cases.csv", index=False)
+    tornado = uncertainty.tornado(results["sensitivity"], sources)
+    tornado.to_csv(config.TABLES / "tornado_s2_2030.csv", index=False)
+    split = uncertainty.uncertainty_split(results["grid"], results["mc"])
+    split.to_csv(config.TABLES / "uncertainty_split.csv", index=False)
+    visualization.plot_supplier_intensity(
+        supplier_summary, config.FIGURES / "supplier_intensity", basis
+    )
+    visualization.plot_scenarios(results["grid"], results["mc"], config.FIGURES / "scenarios")
+    central = results["sensitivity"].query("case == 'central'")["min_intensity"].item()
+    visualization.plot_tornado(tornado, central, config.FIGURES / "tornado_s2_2030")
 
 
 def main() -> None:
@@ -225,13 +252,15 @@ def main() -> None:
     members = run_intensity(config.BASE_YEAR, eu_suppliers + ["CAN"])
     print("Computing delivered intensities")
     params = transport_parameters()
-    run_transport(config.BASE_YEAR, members, params)
+    supplier_summary, supplier_draws = run_supplier_intensity(config.BASE_YEAR, members, params)
     print("Computing portfolio intensities")
     run_portfolio(config.BASE_YEAR, members, params)
     print("Projecting supply")
     pipeline = run_projection(config.BASE_YEAR)
     print("Running scenarios")
-    run_scenarios(config.BASE_YEAR, members, params, pipeline)
+    results = run_scenarios(config.BASE_YEAR, members, params, pipeline)
+    print("Testing robustness")
+    run_uncertainty(members, params, pipeline, supplier_summary, supplier_draws, results)
 
 
 if __name__ == "__main__":
