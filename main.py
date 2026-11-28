@@ -3,9 +3,13 @@
 import argparse
 from pathlib import Path
 
+import pandas as pd
+
 import config
 import data_audit
 import data_download
+import data_processing
+import intensity
 import visualization
 
 
@@ -43,6 +47,17 @@ def run_audit(year: int) -> None:
     )
 
 
+def run_intensity(year: int, eu_suppliers: list[str]) -> pd.DataFrame:
+    """Compute upstream intensities by source, their summary and rank agreement."""
+    members = intensity.source_members(year)
+    members.to_csv(config.TABLES / "upstream_intensity_members.csv", index=False)
+    intensity.summary(members).to_csv(config.TABLES / "upstream_intensity_summary.csv", index=False)
+    intensity.rank_agreement(members, eu_suppliers).to_csv(
+        config.TABLES / "rank_agreement.csv", index=False
+    )
+    return members
+
+
 def main() -> None:
     """Run each analysis stage in order."""
     args = parse_args()
@@ -55,6 +70,9 @@ def main() -> None:
             print(f"  missing manual file: {item}")
     print("Auditing data")
     run_audit(config.BASE_YEAR)
+    print("Computing upstream intensities")
+    eu_suppliers = data_processing.eu_supplier_shares(config.BASE_YEAR)["iso3"].unique().tolist()
+    run_intensity(config.BASE_YEAR, eu_suppliers + ["CAN"])
 
 
 if __name__ == "__main__":
