@@ -10,11 +10,11 @@ pandas = ">=2.2"
 scipy = ">=1.14"
 matplotlib = ">=3.9"
 openpyxl = ">=3.1"
-xlrd = ">=2.0"
 requests = ">=2.32"
 pytest = ">=8.3"
 ruff = ">=0.8"
 poppler = ">=24"
+python-calamine = ">=0.10.0,<0.11"
 
 [tasks]
 main = "python main.py"
