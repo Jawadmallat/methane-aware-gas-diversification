@@ -62,3 +62,10 @@ def test_partner_classification():
     assert dp.classify_partner("NSP") == "unspecified"
     assert dp.classify_partner("TR") == "transit"
     assert dp.classify_partner("NO") == "origin"
+
+
+def test_overseas_suppliers_have_no_pipeline_mode():
+    shares = dp.eu_supplier_shares(2024)
+    pipeline = set(shares.loc[shares["mode"].eq("pipeline"), "iso3"])
+    assert pipeline <= dp.PIPELINE_ORIGINS
+    assert shares.query("iso3 == 'USA'")["mode"].tolist() == ["lng"]

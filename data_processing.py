@@ -45,6 +45,8 @@ EU27 = {
     "SI",
     "SK",
 }
+# Countries with a physical pipeline connection to the EU (directly or via transit).
+PIPELINE_ORIGINS = {"NOR", "DZA", "RUS", "AZE", "GBR", "LBY"}
 UNSPECIFIED = {"NSP", "EUR_OTH", "ASI_NME_OTH", "AFR_OTH", "AME_OTH", "EX_SU_OTH", "OTH"}
 MMCF_TO_BCM = config.BCF_TO_BCM / 1000
 QBTU_TO_PJ = 1055.056
@@ -124,13 +126,16 @@ def eu_supplier_shares(year: int) -> pd.DataFrame:
     """Return named-origin EU import volumes and shares by supplier and mode for one year.
 
     Intra-EU, transit and unspecified partners are excluded and shares are renormalised
-    over named origins (equivalent to allocating them in proportion).
+    over named origins (equivalent to allocating them in proportion). Non-LNG volumes from
+    countries without a pipeline link to the EU are counted as LNG.
     """
     imports = eurostat_imports("nrg_ti_gas")
     year_rows = imports[imports["period"].eq(str(year))]
     if year_rows.empty:
         raise ValueError(f"No annual Eurostat data for {year}")
-    named = year_rows[year_rows["partner_type"].eq("origin")]
+    named = year_rows[year_rows["partner_type"].eq("origin")].copy()
+    overseas = named["mode"].eq("pipeline") & ~named["iso3"].isin(PIPELINE_ORIGINS)
+    named.loc[overseas, "mode"] = "lng"
     shares = named.groupby(["iso3", "mode"], as_index=False)[["bcm", "pj"]].sum()
     shares["share"] = shares["bcm"] / shares["bcm"].sum()
     shares["gcv_mj_per_m3"] = shares["pj"] / shares["bcm"]
