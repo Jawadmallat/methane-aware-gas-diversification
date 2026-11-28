@@ -122,12 +122,28 @@ def eurostat_imports(table: str = "nrg_ti_gas") -> pd.DataFrame:
     return tidy.reset_index(drop=True)
 
 
-def eu_supplier_shares(year: int) -> pd.DataFrame:
+def undisclosed_pipeline_gas(year: int) -> tuple[float, float]:
+    """Return unspecified-origin pipeline imports (bcm, PJ) of Austria, Slovakia and Hungary.
+
+    These states received Russian gas via Ukraine until 2024 but report part of it as
+    'not specified'; the volume is used to test attributing it to Russia.
+    """
+    raw = read_jsonstat(config.DATA_RAW / "eurostat/nrg_ti_gas_nsp_at_sk_hu.json")
+    rows = raw[raw["time"].eq(str(year))]
+    total = rows.groupby(["siec", "unit"])["value"].sum()
+    bcm = (total.get(("G3000", "MIO_M3"), 0.0) - total.get(("G3200", "MIO_M3"), 0.0)) / 1000
+    pj = (total.get(("G3000", "TJ_GCV"), 0.0) - total.get(("G3200", "TJ_GCV"), 0.0)) / 1000
+    return max(bcm, 0.0), max(pj, 0.0)
+
+
+def eu_supplier_shares(year: int, undisclosed_to_russia: bool = False) -> pd.DataFrame:
     """Return named-origin EU import volumes and shares by supplier and mode for one year.
 
     Intra-EU, transit and unspecified partners are excluded and shares are renormalised
     over named origins (equivalent to allocating them in proportion). Non-LNG volumes from
-    countries without a pipeline link to the EU are counted as LNG.
+    countries without a pipeline link to the EU are counted as LNG. With
+    undisclosed_to_russia, unspecified pipeline gas reported by Austria, Slovakia and
+    Hungary is attributed to Russia (sensitivity).
     """
     imports = eurostat_imports("nrg_ti_gas")
     year_rows = imports[imports["period"].eq(str(year))]
@@ -136,10 +152,58 @@ def eu_supplier_shares(year: int) -> pd.DataFrame:
     named = year_rows[year_rows["partner_type"].eq("origin")].copy()
     overseas = named["mode"].eq("pipeline") & ~named["iso3"].isin(PIPELINE_ORIGINS)
     named.loc[overseas, "mode"] = "lng"
+    if undisclosed_to_russia:
+        bcm, pj = undisclosed_pipeline_gas(year)
+        extra = {"iso3": "RUS", "mode": "pipeline", "bcm": bcm, "pj": pj}
+        named = pd.concat([named, pd.DataFrame([extra])], ignore_index=True)
     shares = named.groupby(["iso3", "mode"], as_index=False)[["bcm", "pj"]].sum()
     shares["share"] = shares["bcm"] / shares["bcm"].sum()
     shares["gcv_mj_per_m3"] = shares["pj"] / shares["bcm"]
     return shares.sort_values("bcm", ascending=False).reset_index(drop=True)
+
+
+# Monthly partners are consignment or border countries; map transit routes to origins.
+# Turkiye carries TurkStream (Russian) and TANAP (Azerbaijani) gas: Russia is the central
+# assumption and Azerbaijan the alternative.
+TRANSIT_ORIGIN = {
+    "TUN": "DZA",
+    "ALB": "AZE",
+    "SRB": "RUS",
+    "UKR": "RUS",
+    "BLR": "RUS",
+    "TUR": "RUS",
+}
+
+
+def eu_origin_volumes_monthly(
+    year: int, last_month: int = 12, transit_origin: dict | None = None
+) -> pd.DataFrame:
+    """Return EU27 imports by origin country (all modes) from monthly data for one year.
+
+    Transit partners are mapped to origins; intra-EU, Switzerland (re-exports) and
+    unspecified partners are excluded.
+    """
+    transit_origin = TRANSIT_ORIGIN if transit_origin is None else transit_origin
+    imports = eurostat_imports("nrg_ti_gasm")
+    month = imports["period"].str[5:7].astype(int)
+    rows = imports[imports["period"].str.startswith(str(year)) & month.le(last_month)].copy()
+    months = rows["period"].nunique()
+    if months < last_month:
+        raise ValueError(f"Only {months} months of {year} available, {last_month} requested")
+    rows["iso3"] = rows["iso3"].replace(transit_origin)
+    keep = rows["partner_type"].eq("origin") | (
+        rows["partner_type"].eq("transit") & rows["iso3"].isin(set(transit_origin.values()))
+    )
+    out = rows[keep].groupby("iso3", as_index=False)[["bcm", "pj"]].sum()
+    out["share"] = out["pj"] / out["pj"].sum()
+    return out.sort_values("bcm", ascending=False).reset_index(drop=True)
+
+
+def eu_origin_volumes_annual(year: int) -> pd.DataFrame:
+    """Return EU27 imports by origin country (all modes) from the annual data."""
+    out = eu_supplier_shares(year).groupby("iso3", as_index=False)[["bcm", "pj"]].sum()
+    out["share"] = out["pj"] / out["pj"].sum()
+    return out.sort_values("bcm", ascending=False).reset_index(drop=True)
 
 
 def eu_import_reconciliation(year: int) -> pd.Series:

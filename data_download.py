@@ -103,15 +103,24 @@ def manifest_row(dataset: str, path: Path, url: str, licence_key: str, note: str
 
 
 def download_eurostat() -> list[dict]:
-    """Download EU27 natural gas and LNG imports by partner (annual and monthly)."""
+    """Download EU27 natural gas and LNG imports by partner (annual and monthly).
+
+    Also downloads unspecified-origin imports reported by Austria, Slovakia and Hungary,
+    used to test attributing undisclosed pipeline gas to Russia.
+    """
     rows = []
     queries = {
-        "nrg_ti_gas": ("eurostat/nrg_ti_gas_eu27.json", "2015"),
-        "nrg_ti_gasm": ("eurostat/nrg_ti_gasm_eu27.json", "2023-01"),
+        "eurostat/nrg_ti_gas_eu27.json": ("nrg_ti_gas", {"geo": "EU27_2020"}, "2015"),
+        "eurostat/nrg_ti_gasm_eu27.json": ("nrg_ti_gasm", {"geo": "EU27_2020"}, "2023-01"),
+        "eurostat/nrg_ti_gas_nsp_at_sk_hu.json": (
+            "nrg_ti_gas",
+            {"geo": ["AT", "SK", "HU"], "partner": "NSP"},
+            "2015",
+        ),
     }
-    for table, (relative_path, since) in queries.items():
+    for relative_path, (table, extra, since) in queries.items():
         params = {
-            "geo": "EU27_2020",
+            **extra,
             "siec": ["G3000", "G3200"],
             "unit": ["MIO_M3", "TJ_GCV"],
             "sinceTimePeriod": since,

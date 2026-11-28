@@ -10,6 +10,7 @@ import data_audit
 import data_download
 import data_processing
 import intensity
+import portfolio
 import transport
 import visualization
 
@@ -59,24 +60,74 @@ def run_intensity(year: int, eu_suppliers: list[str]) -> pd.DataFrame:
     return members
 
 
-def run_transport(year: int, members: pd.DataFrame) -> pd.DataFrame | None:
-    """Compute delivered intensity by supplier and mode, or report missing parameters."""
+def transport_parameters() -> pd.DataFrame | None:
+    """Return the transport parameters, or None (with a status table) if any are missing."""
     params = transport.load_parameters()
     missing = transport.missing_parameters(params)
     status = pd.DataFrame({"missing_parameter": missing})
     status.to_csv(config.TABLES / "transport_missing_parameters.csv", index=False)
     if missing:
-        print(
-            f"  transport parameters pending ({len(missing)} missing): delivered intensity skipped"
-        )
+        print(f"  transport parameters pending ({len(missing)} missing): upstream-only results")
         return None
+    return params
+
+
+def run_transport(year: int, members: pd.DataFrame, params: pd.DataFrame | None) -> None:
+    """Compute delivered intensity by supplier and mode when parameters are available."""
+    if params is None:
+        return
     suppliers = data_processing.eu_supplier_shares(year)[["iso3", "mode"]]
     suppliers = pd.concat([suppliers, pd.DataFrame({"iso3": ["CAN"], "mode": ["pipeline"]})])
     draws = transport.delivered_draws(suppliers, members, params, intensity.ENSEMBLE)
     top = transport.headline(suppliers, intensity.headline_upstream(members), params)
     summary = transport.summarise(draws, top)
     summary.to_csv(config.TABLES / "delivered_intensity.csv", index=False)
-    return summary
+
+
+def us_import_shares(year: int) -> pd.DataFrame:
+    """Return US imports by origin for one year, with energy from EIA heat content."""
+    imports = data_processing.us_imports()
+    rows = imports[imports["year"].eq(year)].groupby("iso3", as_index=False)["bcm"].sum()
+    eia = data_processing.eia_international()
+    canada = eia[eia["iso3"].eq("CAN") & eia["year"].eq(year)].iloc[0]
+    rows["pj"] = rows["bcm"] * canada["gas_production_pj"] / canada["gas_production_bcm"]
+    rows["share"] = rows["pj"] / rows["pj"].sum()
+    return rows
+
+
+def run_portfolio(year: int, members: pd.DataFrame, params: pd.DataFrame | None) -> pd.DataFrame:
+    """Portfolio intensity and footprint for the EU (annual and monthly) and the US."""
+    upstream = intensity.headline_upstream(members)
+    basis = "delivered" if params is not None else "upstream"
+    by_mode = {
+        f"EU {year} annual": data_processing.eu_supplier_shares(year),
+        f"EU {year} annual, undisclosed to Russia": data_processing.eu_supplier_shares(year, True),
+    }
+    by_origin = {
+        f"EU {year} annual, by origin": data_processing.eu_origin_volumes_annual(year),
+        f"EU {year} monthly, by origin": data_processing.eu_origin_volumes_monthly(year),
+        f"EU {year + 1} monthly, by origin": data_processing.eu_origin_volumes_monthly(year + 1),
+        f"EU {year + 2} Jan-Sep monthly, by origin": data_processing.eu_origin_volumes_monthly(
+            year + 2, 9
+        ),
+        f"US {year + 1}": us_import_shares(year + 1),
+    }
+    rows, share_tables = [], []
+    for label, shares in by_mode.items():
+        draws = transport.delivered_draws(shares, members, params, intensity.ENSEMBLE)
+        top = transport.headline(shares, upstream, params)
+        rows.append(portfolio.summarise(label, basis, shares, draws, top))
+        share_tables.append(shares.assign(portfolio=label))
+    for label, shares in by_origin.items():
+        shares = shares.assign(mode="any")
+        draws = transport.delivered_draws(shares, members, None, intensity.ENSEMBLE)
+        top = transport.headline(shares, upstream, None)
+        rows.append(portfolio.summarise(label, "upstream", shares, draws, top))
+        share_tables.append(shares.assign(portfolio=label))
+    pd.concat(share_tables).to_csv(config.TABLES / "portfolio_shares.csv", index=False)
+    table = pd.DataFrame(rows)
+    table.to_csv(config.TABLES / "portfolio_intensity.csv", index=False)
+    return table
 
 
 def main() -> None:
@@ -95,7 +146,10 @@ def main() -> None:
     eu_suppliers = data_processing.eu_supplier_shares(config.BASE_YEAR)["iso3"].unique().tolist()
     members = run_intensity(config.BASE_YEAR, eu_suppliers + ["CAN"])
     print("Computing delivered intensities")
-    run_transport(config.BASE_YEAR, members)
+    params = transport_parameters()
+    run_transport(config.BASE_YEAR, members, params)
+    print("Computing portfolio intensities")
+    run_portfolio(config.BASE_YEAR, members, params)
 
 
 if __name__ == "__main__":
