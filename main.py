@@ -11,6 +11,7 @@ import data_download
 import data_processing
 import intensity
 import portfolio
+import supply_projection
 import transport
 import visualization
 
@@ -130,6 +131,56 @@ def run_portfolio(year: int, members: pd.DataFrame, params: pd.DataFrame | None)
     return table
 
 
+def entered_decline_rate() -> float | None:
+    """Return the IEA post-peak gas decline rate (fraction) once entered, else None."""
+    params = transport.load_parameters()
+    value = params["central"].get("decline_rate_post_peak_gas")
+    return None if pd.isna(value) else value / 100
+
+
+def run_projection(year: int) -> pd.DataFrame:
+    """Back-test production models, then project EU pipeline supply to 2030 and 2035.
+
+    The proposal's fixed-decline model (existing fields only) joins the back-test once the
+    IEA decline rate has been entered.
+    """
+    eia = data_processing.eia_international()
+    producers = eia[eia["year"].eq(2011) & eia["gas_production_bcm"].ge(10)]
+    countries = [c for c in producers["iso3"] if c != "WLD"]
+    rate = entered_decline_rate()
+    models = supply_projection.TREND_MODELS + (("decline",) if rate is not None else ())
+    early = supply_projection.backtest(countries, supply_projection.EARLY, models, rate)
+    late = supply_projection.backtest(countries, supply_projection.LATE, models, rate)
+    metrics = supply_projection.evaluate(late, supply_projection.error_quantiles(early))
+    metrics.to_csv(config.TABLES / "backtest_metrics.csv", index=False)
+    late.to_csv(config.TABLES / "backtest_forecasts.csv", index=False)
+    chosen = supply_projection.select_model(metrics)
+    quantiles = supply_projection.error_quantiles(pd.concat([early, late]))
+    quantiles.to_csv(config.TABLES / "forecast_error_quantiles.csv", index=False)
+    shares = data_processing.eu_supplier_shares(year)
+    pipeline = shares[shares["mode"].eq("pipeline") & ~shares["iso3"].eq("RUS")]
+    flows = pipeline.set_index("iso3")["bcm"]
+    last = int(eia["year"].max())
+    projections = pd.concat(
+        supply_projection.project(
+            iso3,
+            chosen,
+            range(last - 9, last + 1),
+            list(config.PROJECTION_YEARS),
+            quantiles,
+            column,
+        )
+        for iso3 in flows.index
+        for column in ("gas_production_bcm", "gas_consumption_bcm")
+    )
+    projections.to_csv(config.TABLES / "production_projections.csv", index=False)
+    cap = data_processing.eu_historical_max("pipeline", range(2015, year + 1))
+    availability = supply_projection.pipeline_availability(flows, cap, projections, year)
+    availability.to_csv(config.TABLES / "pipeline_availability.csv", index=False)
+    print(f"  selected production model: {chosen}")
+    return availability
+
+
 def main() -> None:
     """Run each analysis stage in order."""
     args = parse_args()
@@ -150,6 +201,8 @@ def main() -> None:
     run_transport(config.BASE_YEAR, members, params)
     print("Computing portfolio intensities")
     run_portfolio(config.BASE_YEAR, members, params)
+    print("Projecting supply")
+    run_projection(config.BASE_YEAR)
 
 
 if __name__ == "__main__":

@@ -206,6 +206,14 @@ def eu_origin_volumes_annual(year: int) -> pd.DataFrame:
     return out.sort_values("bcm", ascending=False).reset_index(drop=True)
 
 
+def eu_historical_max(mode: str, years: range) -> pd.Series:
+    """Return the largest annual EU import by origin for one mode over the given years (bcm)."""
+    imports = eurostat_imports("nrg_ti_gas")
+    rows = imports[imports["mode"].eq(mode) & imports["period"].astype(int).isin(years)]
+    rows = rows[rows["partner_type"].eq("origin")]
+    return rows.groupby(["iso3", "period"])["bcm"].sum().groupby("iso3").max()
+
+
 def eu_import_reconciliation(year: int) -> pd.Series:
     """Split the reported EU import total into named origins and excluded partner types."""
     imports = eurostat_imports("nrg_ti_gas")
