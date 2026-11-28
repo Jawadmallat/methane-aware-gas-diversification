@@ -1,0 +1,31 @@
+[workspace]
+name = "methane-aware-gas-diversification"
+channels = ["conda-forge"]
+platforms = ["osx-arm64", "osx-64", "linux-64", "win-64"]
+
+[dependencies]
+python = "3.12.*"
+numpy = ">=2.1"
+pandas = ">=2.2"
+scipy = ">=1.14"
+matplotlib = ">=3.9"
+openpyxl = ">=3.1"
+xlrd = ">=2.0"
+requests = ">=2.32"
+pytest = ">=8.3"
+ruff = ">=0.8"
+
+[tasks]
+main = "python main.py"
+test = "pytest -q"
+lint = "ruff check . && ruff format --check ."
+
+[feature.docs.dependencies]
+tectonic = ">=0.15"
+
+[feature.docs.tasks]
+paper = { cmd = "tectonic -X compile main.tex", cwd = "paper" }
+slides = { cmd = "tectonic -X compile slides.tex", cwd = "slides" }
+
+[environments]
+docs = { features = ["docs"], no-default-feature = true }
