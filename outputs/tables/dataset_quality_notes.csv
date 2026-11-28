@@ -1,0 +1,9 @@
+dataset,years,units,quality_notes
+Eurostat nrg_ti_gas,2015-2024,"bcm, PJ (GCV)","Imports by country of origin; intra-EU flows, re-exports and unspecified origins must be excluded"
+Eurostat nrg_ti_gasm,2023-01 to 2026-10,"bcm, PJ (GCV)","Partner is the consignment or border country (Tunisia, Albania, Turkiye for transit pipelines), not the origin; indicative only"
+EIA US trade,1973-2025,MMcf,"Clean country split; US LNG exports to the EU exceed Eurostat imports from the US by 7-28% in 2019-2024 (15% in 2024): timing, diversions and origin attribution"
+EIA International,1980-2025,"bcm, quad Btu","Full country coverage; dry marketed gas; 2025 oil data partial, so energy shares use 2024"
+EDGAR 2026,1970-2025,kt CH4,IPCC 1.B.2 combines oil and gas and all segments (production to distribution): wider boundary than upstream; 2025 is a fast-track estimate
+Climate TRACE v6,2021-2025,"t CH4, t CO2",Oil-and-gas production only (asset model); some 2025 values repeat 2024
+Shen et al. 2023,2019 (May 2018-Feb 2020),Gg CH4/yr,TROPOMI inversion with 95% intervals; oil and gas combined; offshore and some Gulf producers missing or weakly constrained (averaging kernel < 1)
+GEM GGIT summary,October 2026,mtpa,Nameplate liquefaction capacity by status; not available or spare supply
