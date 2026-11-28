@@ -10,6 +10,7 @@ import data_audit
 import data_download
 import data_processing
 import intensity
+import levers
 import portfolio
 import scenario_analysis
 import scenarios
@@ -210,7 +211,14 @@ def run_scenarios(
     frontier.to_csv(config.TABLES / "share_cap_frontier.csv", index=False)
     sensitivity = scenario_analysis.sensitivities(eu_base, pipeline, components, 2030)
     sensitivity.to_csv(config.TABLES / "scenario_sensitivities.csv", index=False)
-    return {"grid": grid, "mc": mc, "sensitivity": sensitivity, "eu_base": eu_base}
+    return {
+        "grid": grid,
+        "mc": mc,
+        "sensitivity": sensitivity,
+        "eu_base": eu_base,
+        "components": components,
+        "frontier": frontier,
+    }
 
 
 def run_uncertainty(
@@ -227,12 +235,30 @@ def run_uncertainty(
     tornado.to_csv(config.TABLES / "tornado_s2_2030.csv", index=False)
     split = uncertainty.uncertainty_split(results["grid"], results["mc"])
     split.to_csv(config.TABLES / "uncertainty_split.csv", index=False)
+    results["split"] = split
     visualization.plot_supplier_intensity(
         supplier_summary, config.FIGURES / "supplier_intensity", basis
     )
     visualization.plot_scenarios(results["grid"], results["mc"], config.FIGURES / "scenarios")
     central = results["sensitivity"].query("case == 'central'")["min_intensity"].item()
     visualization.plot_tornado(tornado, central, config.FIGURES / "tornado_s2_2030")
+
+
+def run_levers(pipeline: pd.DataFrame, results: dict) -> None:
+    """Size each decarbonisation lever in Mt CO2e per year and write the footprint table."""
+    for gwp in ("gwp100", "gwp20"):
+        table = levers.lever_table(
+            results["eu_base"],
+            pipeline,
+            results["components"],
+            results["grid"],
+            results["split"],
+            gwp=gwp,
+        )
+        table.to_csv(config.TABLES / f"levers_{gwp}.csv", index=False)
+    levers.footprint_table(results["grid"], results["eu_base"]).to_csv(
+        config.TABLES / "import_footprints.csv", index=False
+    )
 
 
 def main() -> None:
@@ -261,6 +287,8 @@ def main() -> None:
     results = run_scenarios(config.BASE_YEAR, members, params, pipeline)
     print("Testing robustness")
     run_uncertainty(members, params, pipeline, supplier_summary, supplier_draws, results)
+    print("Sizing levers")
+    run_levers(pipeline, results)
 
 
 if __name__ == "__main__":

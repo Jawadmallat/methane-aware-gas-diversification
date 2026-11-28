@@ -1,0 +1,8 @@
+lever,gwp,year,intensity_change_g_per_mj,source,mt_co2e_per_year,eur_m_at_50,eur_m_at_80,eur_m_at_100
+Methane criterion in procurement (lowest-intensity mix vs pro-rata mix),gwp100,2030,-1.5738575671298527,scenario_results.csv: S2 2030 BAU min; pro-rata mix,-12.95789033559795,-647.8945167798975,-1036.631226847836,-1295.789033559795
+Avoiding the worst feasible mix (lowest vs highest),gwp100,2030,-2.411853235850436,scenario_results.csv: S2 2030 BAU,-19.85727958388275,-992.8639791941375,-1588.5823667106201,-1985.727958388275
+"Supplier abatement at pledge level (-30% upstream methane), lowest mix",gwp100,2030,-0.8904580557948978,scenario_results.csv: S2 2030,-7.3313227806770485,-366.56613903385244,-586.5058224541639,-733.1322780677049
+"EU-MR-style intensity cap in force by 2035, lowest mix",gwp100,2030,-2.0013162273961083,scenario_results.csv: S2 2035,-16.477244664994366,-823.8622332497183,-1318.1795731995494,-1647.7244664994366
+US methane rules cut US upstream methane by 30%,gwp100,2030,-0.5744869411717385,scenario_min_mix.csv: US share,-4.7298681522444985,-236.49340761222493,-378.3894521795599,-472.98681522444986
+Tighter diversification (country cap 30% instead of 40%),gwp100,2030,1.5283736593986301,share_cap_frontier.csv,12.583412046885682,629.1706023442841,1006.6729637508546,1258.3412046885683
+"Measurement uncertainty (5-95% width of lowest mix, reducible by MRV)",gwp100,2030,1.105060440968079,uncertainty_split.csv,9.098187985578022,454.9093992789011,727.8550388462418,909.8187985578022
