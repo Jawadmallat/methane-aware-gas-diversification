@@ -12,6 +12,7 @@ import data_processing
 import intensity
 import levers
 import portfolio
+import reporting
 import scenario_analysis
 import scenarios
 import supply_projection
@@ -289,6 +290,9 @@ def main() -> None:
     run_uncertainty(members, params, pipeline, supplier_summary, supplier_draws, results)
     print("Sizing levers")
     run_levers(pipeline, results)
+    print("Writing numbers and figures for the paper and slides")
+    reporting.write((config.REPO_ROOT / "paper", config.REPO_ROOT / "slides"))
+    print(f"Done. Tables in {config.TABLES}, figures in {config.FIGURES}")
 
 
 if __name__ == "__main__":
