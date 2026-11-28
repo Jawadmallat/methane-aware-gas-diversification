@@ -243,9 +243,8 @@ def plot_scenarios(grid: pd.DataFrame, mc: pd.DataFrame, path: Path, pathway: st
         axis.grid(axis="x", visible=False)
     axes[0].set_ylabel("Change vs 2024 (g CO$_2$e per MJ)")
     handles, labels = axes[0].get_legend_handles_labels()
-    figure.legend(
-        handles, labels, loc="lower center", ncol=2, fontsize=6.5, bbox_to_anchor=(0.5, -0.06)
-    )
+    figure.subplots_adjust(bottom=0.26)
+    figure.legend(handles, labels, loc="lower center", ncol=2, fontsize=6.5, frameon=False)
     save(figure, path)
 
 
