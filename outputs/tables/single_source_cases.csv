@@ -1,4 +1,4 @@
 case,min_intensity,baseline_2024,feasible
-emission source: EDGAR only,4.031797804718287,5.224323212650092,True
-emission source: Climate TRACE only,4.79142103924877,8.014077501184305,True
-emission source: satellite (2019) where informative,4.96700391267231,6.374004772272192,True
+source: EDGAR only,4.031797804718287,5.224323212650092,True
+source: Climate TRACE only,4.79142103924877,8.014077501184305,True
+source: satellite only,4.96700391267231,6.374004772272192,True
