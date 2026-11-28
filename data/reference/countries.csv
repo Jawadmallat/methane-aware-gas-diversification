@@ -1,0 +1,57 @@
+iso3,name,eurostat,eia_fips,shen_name,role
+NOR,Norway,NO,NO,Norway,eu_supplier
+USA,United States,US,US,United States,eu_supplier
+DZA,Algeria,DZ,AG,Algeria,eu_supplier
+RUS,Russia,RU,RS,Russia,eu_supplier
+QAT,Qatar,QA,QA,,eu_supplier
+AZE,Azerbaijan,AZ,AJ,,eu_supplier
+GBR,United Kingdom,UK,UK,United Kingdom,eu_supplier
+NGA,Nigeria,NG,NI,Nigeria,eu_supplier
+TTO,Trinidad and Tobago,TT,TD,,eu_supplier
+LBY,Libya,LY,LY,Libya,eu_supplier
+AGO,Angola,AO,AO,Angola,eu_supplier
+PER,Peru,PE,PE,Peru,eu_supplier
+EGY,Egypt,EG,EG,Egypt,eu_supplier
+GNQ,Equatorial Guinea,GQ,EK,,eu_supplier
+OMN,Oman,OM,MU,Oman,eu_supplier
+CMR,Cameroon,CM,CM,Cameroon,eu_supplier
+MOZ,Mozambique,MZ,MZ,Mozambique,eu_supplier
+COG,Republic of the Congo,CG,CF,Congo-Brazzaville,eu_supplier
+IDN,Indonesia,ID,ID,Indonesia,eu_supplier
+MEX,Mexico,MX,MX,Mexico,eu_supplier
+AUS,Australia,AU,AS,Australia,eu_supplier
+ARE,United Arab Emirates,,TC,,lng_exporter
+CAN,Canada,,CA,Canada,us_supplier
+MYS,Malaysia,,MY,Malaysia,lng_exporter
+BRN,Brunei,,BX,,lng_exporter
+PNG,Papua New Guinea,,PP,Papua New Guinea,lng_exporter
+MRT,Mauritania,MR,MR,Mauritania,lng_exporter
+SEN,Senegal,SN,SG,Senegal,lng_exporter
+TUR,Turkiye,TR,TU,Turkey,transit
+UKR,Ukraine,UA,UP,Ukraine,transit
+CHE,Switzerland,CH,SZ,,transit
+TUN,Tunisia,TN,TS,Tunisia,transit
+ALB,Albania,AL,,,transit
+SRB,Serbia,RS,,,transit
+BLR,Belarus,BY,,Belarus,transit
+IRN,Iran,,IR,Iran,producer
+SAU,Saudi Arabia,,SA,Saudi Arabia,producer
+KAZ,Kazakhstan,,KZ,Kazakhstan,producer
+TKM,Turkmenistan,,TX,Turkmenistan,producer
+ARG,Argentina,,AR,Argentina,producer
+NLD,Netherlands,NL,NL,,producer
+ISR,Israel,,IS,,producer
+IRQ,Iraq,,IZ,Iraq,producer
+UZB,Uzbekistan,,UZ,Uzbekistan,producer
+VEN,Venezuela,,VE,Venezuela,producer
+CHN,China,,CH,China,producer
+IND,India,,IN,India,producer
+PAK,Pakistan,,PK,Pakistan,producer
+THA,Thailand,,TH,Thailand,producer
+BGD,Bangladesh,,BG,,producer
+COL,Colombia,,CO,Colombia,producer
+BOL,Bolivia,,BL,Bolivia,producer
+ROU,Romania,RO,RO,Romania,producer
+DNK,Denmark,DK,DA,,producer
+KWT,Kuwait,,KU,,producer
+BHR,Bahrain,,BA,,producer
