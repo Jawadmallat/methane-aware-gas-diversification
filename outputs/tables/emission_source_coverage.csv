@@ -1,0 +1,6 @@
+source,countries_covered,countries_total,import_volume_covered
+edgar,17,17,1.0
+climate_trace,17,17,1.0
+shen_reported,13,17,0.8972734394627855
+shen_satellite,13,17,0.8972734394627855
+shen_satellite (kernel >= 1),11,17,0.5596900064928481
