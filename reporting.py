@@ -140,6 +140,9 @@ def collect() -> dict[str, str]:
     keys = ("Procurement", "WorstMix", "Pledge", "EUMR", "USRules", "Diversification", "MRV")
     for key, value in zip(keys, lev.to_numpy(), strict=True):
         n[f"Lever{key}"] = fmt(abs(value), 0)
+    eur = table("levers_gwp100").set_index("lever")["eur_m_at_80"]
+    for key, value in zip(keys, eur.to_numpy(), strict=True):
+        n[f"Lever{key}EurEighty"] = fmt(abs(value) / 1000, 1)
     lev20 = table("levers_gwp20").set_index("lever")["mt_co2e_per_year"]
     n["LeverProcurementTwenty"] = fmt(abs(lev20.iloc[0]), 0)
     return n
