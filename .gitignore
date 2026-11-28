@@ -1,0 +1,34 @@
+# Project files that are kept outside this repository
+.claude/
+CLAUDE.md
+PROJECT_BRIEF.md
+PLAN.md
+CHANGELOG.md
+research_study/
+friend_work/
+manual_downloads/
+aidams_lecture_*.pdf
+lecture_4_uncertainty.pdf
+Session 6*.pdf
+.DS_Store
+
+# Python and environment
+__pycache__/
+*.py[cod]
+.pixi/
+.pytest_cache/
+.ruff_cache/
+.venv/
+
+# LaTeX build files
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.nav
+*.out
+*.snm
+*.synctex.gz
+*.toc
