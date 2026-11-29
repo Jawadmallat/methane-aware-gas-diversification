@@ -1,46 +1,64 @@
 iso3,mode,bcm,share,scenario,year,pathway
 NOR,pipeline,77.03498804258993,0.3602299977383806,"S1 Russia out, Hormuz reopened",2030,bau
-USA,lng,37.89503337340264,0.177204256575591,"S1 Russia out, Hormuz reopened",2030,bau
+DZA,pipeline,28.860982400322992,0.13495934625248315,"S1 Russia out, Hormuz reopened",2030,bau
 AZE,pipeline,12.346405,0.05773409665187772,"S1 Russia out, Hormuz reopened",2030,bau
 QAT,lng,49.79596857776394,0.23285525322897546,"S1 Russia out, Hormuz reopened",2030,bau
+DZA,lng,9.248576,0.043248069432052214,"S1 Russia out, Hormuz reopened",2030,bau
 GBR,pipeline,6.801186785905228,0.03180362018295415,"S1 Russia out, Hormuz reopened",2030,bau
 NOR,lng,5.0382370000000005,0.02355973758458972,"S1 Russia out, Hormuz reopened",2030,bau
 TTO,lng,2.2316759999999998,0.010435733954918524,"S1 Russia out, Hormuz reopened",2030,bau
 PER,lng,1.284594,0.0060070015647811816,"S1 Russia out, Hormuz reopened",2030,bau
-MOZ,lng,21.421364420338236,0.1001703025179315,"S1 Russia out, Hormuz reopened",2030,bau
+AGO,lng,0.689757,0.0032254326100844104,"S1 Russia out, Hormuz reopened",2030,bau
+EGY,lng,0.127411,0.0005957976421891547,"S1 Russia out, Hormuz reopened",2030,bau
+ARE,lng,5.3933064201931025,0.02522010853658382,"S1 Russia out, Hormuz reopened",2030,bau
+MOZ,lng,14.996364973224814,0.0701258046201299,"S1 Russia out, Hormuz reopened",2030,bau
 NOR,pipeline,77.03498804258993,0.3602299977383806,"S1 Russia out, Hormuz reopened",2030,pledge
-USA,lng,37.89503337340264,0.177204256575591,"S1 Russia out, Hormuz reopened",2030,pledge
+DZA,pipeline,22.43598295320956,0.10491484835468151,"S1 Russia out, Hormuz reopened",2030,pledge
 AZE,pipeline,12.346405,0.05773409665187772,"S1 Russia out, Hormuz reopened",2030,pledge
 QAT,lng,49.79596857776394,0.23285525322897546,"S1 Russia out, Hormuz reopened",2030,pledge
+DZA,lng,9.248576,0.043248069432052214,"S1 Russia out, Hormuz reopened",2030,pledge
 GBR,pipeline,6.801186785905228,0.03180362018295415,"S1 Russia out, Hormuz reopened",2030,pledge
 NOR,lng,5.0382370000000005,0.02355973758458972,"S1 Russia out, Hormuz reopened",2030,pledge
 TTO,lng,2.2316759999999998,0.010435733954918524,"S1 Russia out, Hormuz reopened",2030,pledge
 PER,lng,1.284594,0.0060070015647811816,"S1 Russia out, Hormuz reopened",2030,pledge
+AGO,lng,0.689757,0.0032254326100844104,"S1 Russia out, Hormuz reopened",2030,pledge
+EGY,lng,0.127411,0.0005957976421891547,"S1 Russia out, Hormuz reopened",2030,pledge
+ARE,lng,5.3933064201931025,0.02522010853658382,"S1 Russia out, Hormuz reopened",2030,pledge
 MOZ,lng,21.421364420338236,0.1001703025179315,"S1 Russia out, Hormuz reopened",2030,pledge
 NOR,pipeline,77.03498804258993,0.3602299977383806,"S1 Russia out, Hormuz reopened",2030,eu_mr
-USA,lng,37.89503337340264,0.177204256575591,"S1 Russia out, Hormuz reopened",2030,eu_mr
+DZA,pipeline,28.860982400322992,0.13495934625248315,"S1 Russia out, Hormuz reopened",2030,eu_mr
 AZE,pipeline,12.346405,0.05773409665187772,"S1 Russia out, Hormuz reopened",2030,eu_mr
 QAT,lng,49.79596857776394,0.23285525322897546,"S1 Russia out, Hormuz reopened",2030,eu_mr
+DZA,lng,9.248576,0.043248069432052214,"S1 Russia out, Hormuz reopened",2030,eu_mr
 GBR,pipeline,6.801186785905228,0.03180362018295415,"S1 Russia out, Hormuz reopened",2030,eu_mr
 NOR,lng,5.0382370000000005,0.02355973758458972,"S1 Russia out, Hormuz reopened",2030,eu_mr
 TTO,lng,2.2316759999999998,0.010435733954918524,"S1 Russia out, Hormuz reopened",2030,eu_mr
 PER,lng,1.284594,0.0060070015647811816,"S1 Russia out, Hormuz reopened",2030,eu_mr
-MOZ,lng,21.421364420338236,0.1001703025179315,"S1 Russia out, Hormuz reopened",2030,eu_mr
+AGO,lng,0.689757,0.0032254326100844104,"S1 Russia out, Hormuz reopened",2030,eu_mr
+EGY,lng,0.127411,0.0005957976421891547,"S1 Russia out, Hormuz reopened",2030,eu_mr
+ARE,lng,5.3933064201931025,0.02522010853658382,"S1 Russia out, Hormuz reopened",2030,eu_mr
+MOZ,lng,14.996364973224814,0.0701258046201299,"S1 Russia out, Hormuz reopened",2030,eu_mr
 NOR,pipeline,70.44452576,0.4,"S1 Russia out, Hormuz reopened",2035,bau
-USA,lng,11.785593855992602,0.06692127587682466,"S1 Russia out, Hormuz reopened",2035,bau
+DZA,pipeline,17.747907856137743,0.10077664752320845,"S1 Russia out, Hormuz reopened",2035,bau
 AZE,pipeline,12.346405,0.0701056887915658,"S1 Russia out, Hormuz reopened",2035,bau
 QAT,lng,49.79596857776394,0.28275280749232734,"S1 Russia out, Hormuz reopened",2035,bau
+DZA,lng,9.248576,0.052515512881777686,"S1 Russia out, Hormuz reopened",2035,bau
 GBR,pipeline,6.801186785905228,0.038618681650730034,"S1 Russia out, Hormuz reopened",2035,bau
 TTO,lng,2.2316759999999998,0.012671962659543921,"S1 Russia out, Hormuz reopened",2035,bau
 PER,lng,1.284594,0.007294216185805721,"S1 Russia out, Hormuz reopened",2035,bau
-MOZ,lng,21.421364420338236,0.12163536734320254,"S1 Russia out, Hormuz reopened",2035,bau
+AGO,lng,0.689757,0.003916596740816784,"S1 Russia out, Hormuz reopened",2035,bau
+EGY,lng,0.127411,0.0007234685655154022,"S1 Russia out, Hormuz reopened",2035,bau
+ARE,lng,5.3933064201931025,0.030624417508708927,"S1 Russia out, Hormuz reopened",2035,bau
 NOR,pipeline,70.44452576,0.4,"S1 Russia out, Hormuz reopened",2035,pledge
-USA,lng,11.785593855992602,0.06692127587682466,"S1 Russia out, Hormuz reopened",2035,pledge
 AZE,pipeline,12.346405,0.0701056887915658,"S1 Russia out, Hormuz reopened",2035,pledge
 QAT,lng,49.79596857776394,0.28275280749232734,"S1 Russia out, Hormuz reopened",2035,pledge
+DZA,lng,5.5751194357995075,0.03165679306178359,"S1 Russia out, Hormuz reopened",2035,pledge
 GBR,pipeline,6.801186785905228,0.038618681650730034,"S1 Russia out, Hormuz reopened",2035,pledge
 TTO,lng,2.2316759999999998,0.012671962659543921,"S1 Russia out, Hormuz reopened",2035,pledge
 PER,lng,1.284594,0.007294216185805721,"S1 Russia out, Hormuz reopened",2035,pledge
+AGO,lng,0.689757,0.003916596740816784,"S1 Russia out, Hormuz reopened",2035,pledge
+EGY,lng,0.127411,0.0007234685655154022,"S1 Russia out, Hormuz reopened",2035,pledge
+ARE,lng,5.3933064201931025,0.030624417508708927,"S1 Russia out, Hormuz reopened",2035,pledge
 MOZ,lng,21.421364420338236,0.12163536734320254,"S1 Russia out, Hormuz reopened",2035,pledge
 NOR,pipeline,70.44452576,0.4,"S1 Russia out, Hormuz reopened",2035,eu_mr
 USA,lng,70.44452576,0.4,"S1 Russia out, Hormuz reopened",2035,eu_mr
@@ -52,63 +70,68 @@ AGO,lng,0.689757,0.003916596740816784,"S1 Russia out, Hormuz reopened",2035,eu_m
 EGY,lng,0.127411,0.0007234685655154022,"S1 Russia out, Hormuz reopened",2035,eu_mr
 MOZ,lng,21.421364420338236,0.12163536734320254,"S1 Russia out, Hormuz reopened",2035,eu_mr
 NOR,pipeline,77.03498804258993,0.3602299977383806,"S2 Russia out, Hormuz prolonged",2030,bau
-USA,lng,85.53978128,0.4,"S2 Russia out, Hormuz prolonged",2030,bau
+USA,lng,48.66662655084363,0.22757423889846837,"S2 Russia out, Hormuz prolonged",2030,bau
+DZA,pipeline,28.860982400322992,0.13495934625248315,"S2 Russia out, Hormuz prolonged",2030,bau
 AZE,pipeline,12.346405,0.05773409665187772,"S2 Russia out, Hormuz prolonged",2030,bau
-DZA,lng,0.3346395759385672,0.0015648371830326812,"S2 Russia out, Hormuz prolonged",2030,bau
+DZA,lng,9.248576,0.043248069432052214,"S2 Russia out, Hormuz prolonged",2030,bau
 GBR,pipeline,6.801186785905228,0.03180362018295415,"S2 Russia out, Hormuz prolonged",2030,bau
 NOR,lng,5.0382370000000005,0.02355973758458972,"S2 Russia out, Hormuz prolonged",2030,bau
 TTO,lng,2.2316759999999998,0.010435733954918524,"S2 Russia out, Hormuz prolonged",2030,bau
 PER,lng,1.284594,0.0060070015647811816,"S2 Russia out, Hormuz prolonged",2030,bau
 AGO,lng,0.689757,0.0032254326100844104,"S2 Russia out, Hormuz prolonged",2030,bau
-GNQ,lng,0.209792,0.000981026590719382,"S2 Russia out, Hormuz prolonged",2030,bau
 EGY,lng,0.127411,0.0005957976421891547,"S2 Russia out, Hormuz prolonged",2030,bau
 MEX,lng,0.09056,0.0004234754807406728,"S2 Russia out, Hormuz prolonged",2030,bau
 IDN,lng,0.007089000000000001,3.3149488548703944e-05,"S2 Russia out, Hormuz prolonged",2030,bau
 MOZ,lng,21.421364420338236,0.1001703025179315,"S2 Russia out, Hormuz prolonged",2030,bau
-OMN,lng,0.6919720952280706,0.003235790809251742,"S2 Russia out, Hormuz prolonged",2030,bau
 NOR,pipeline,77.03498804258993,0.3602299977383806,"S2 Russia out, Hormuz prolonged",2030,pledge
-USA,lng,85.53978128,0.4,"S2 Russia out, Hormuz prolonged",2030,pledge
+USA,lng,48.76427555084362,0.2280308638677577,"S2 Russia out, Hormuz prolonged",2030,pledge
+DZA,pipeline,28.860982400322992,0.13495934625248315,"S2 Russia out, Hormuz prolonged",2030,pledge
 AZE,pipeline,12.346405,0.05773409665187772,"S2 Russia out, Hormuz prolonged",2030,pledge
-DZA,lng,0.3346395759385672,0.0015648371830326812,"S2 Russia out, Hormuz prolonged",2030,pledge
+DZA,lng,9.248576,0.043248069432052214,"S2 Russia out, Hormuz prolonged",2030,pledge
 GBR,pipeline,6.801186785905228,0.03180362018295415,"S2 Russia out, Hormuz prolonged",2030,pledge
 NOR,lng,5.0382370000000005,0.02355973758458972,"S2 Russia out, Hormuz prolonged",2030,pledge
 TTO,lng,2.2316759999999998,0.010435733954918524,"S2 Russia out, Hormuz prolonged",2030,pledge
 PER,lng,1.284594,0.0060070015647811816,"S2 Russia out, Hormuz prolonged",2030,pledge
 AGO,lng,0.689757,0.0032254326100844104,"S2 Russia out, Hormuz prolonged",2030,pledge
-GNQ,lng,0.209792,0.000981026590719382,"S2 Russia out, Hormuz prolonged",2030,pledge
 EGY,lng,0.127411,0.0005957976421891547,"S2 Russia out, Hormuz prolonged",2030,pledge
-MEX,lng,0.09056,0.0004234754807406728,"S2 Russia out, Hormuz prolonged",2030,pledge
-IDN,lng,0.007089000000000001,3.3149488548703944e-05,"S2 Russia out, Hormuz prolonged",2030,pledge
 MOZ,lng,21.421364420338236,0.1001703025179315,"S2 Russia out, Hormuz prolonged",2030,pledge
-OMN,lng,0.6919720952280706,0.003235790809251742,"S2 Russia out, Hormuz prolonged",2030,pledge
 NOR,pipeline,77.03498804258993,0.3602299977383806,"S2 Russia out, Hormuz prolonged",2030,eu_mr
-USA,lng,85.53978128,0.4,"S2 Russia out, Hormuz prolonged",2030,eu_mr
+USA,lng,48.66662655084363,0.22757423889846837,"S2 Russia out, Hormuz prolonged",2030,eu_mr
+DZA,pipeline,28.860982400322992,0.13495934625248315,"S2 Russia out, Hormuz prolonged",2030,eu_mr
 AZE,pipeline,12.346405,0.05773409665187772,"S2 Russia out, Hormuz prolonged",2030,eu_mr
-DZA,lng,0.3346395759385672,0.0015648371830326812,"S2 Russia out, Hormuz prolonged",2030,eu_mr
+DZA,lng,9.248576,0.043248069432052214,"S2 Russia out, Hormuz prolonged",2030,eu_mr
 GBR,pipeline,6.801186785905228,0.03180362018295415,"S2 Russia out, Hormuz prolonged",2030,eu_mr
 NOR,lng,5.0382370000000005,0.02355973758458972,"S2 Russia out, Hormuz prolonged",2030,eu_mr
 TTO,lng,2.2316759999999998,0.010435733954918524,"S2 Russia out, Hormuz prolonged",2030,eu_mr
 PER,lng,1.284594,0.0060070015647811816,"S2 Russia out, Hormuz prolonged",2030,eu_mr
 AGO,lng,0.689757,0.0032254326100844104,"S2 Russia out, Hormuz prolonged",2030,eu_mr
-GNQ,lng,0.209792,0.000981026590719382,"S2 Russia out, Hormuz prolonged",2030,eu_mr
 EGY,lng,0.127411,0.0005957976421891547,"S2 Russia out, Hormuz prolonged",2030,eu_mr
 MEX,lng,0.09056,0.0004234754807406728,"S2 Russia out, Hormuz prolonged",2030,eu_mr
 IDN,lng,0.007089000000000001,3.3149488548703944e-05,"S2 Russia out, Hormuz prolonged",2030,eu_mr
 MOZ,lng,21.421364420338236,0.1001703025179315,"S2 Russia out, Hormuz prolonged",2030,eu_mr
-OMN,lng,0.6919720952280706,0.003235790809251742,"S2 Russia out, Hormuz prolonged",2030,eu_mr
 NOR,pipeline,70.44452576,0.4,"S2 Russia out, Hormuz prolonged",2035,bau
-USA,lng,61.581562433756545,0.34967408336915207,"S2 Russia out, Hormuz prolonged",2035,bau
+USA,lng,22.557187033433536,0.12808482584031827,"S2 Russia out, Hormuz prolonged",2035,bau
+DZA,pipeline,28.860982400322992,0.16387920616372956,"S2 Russia out, Hormuz prolonged",2035,bau
 AZE,pipeline,12.346405,0.0701056887915658,"S2 Russia out, Hormuz prolonged",2035,bau
+DZA,lng,9.248576,0.052515512881777686,"S2 Russia out, Hormuz prolonged",2035,bau
 GBR,pipeline,6.801186785905228,0.038618681650730034,"S2 Russia out, Hormuz prolonged",2035,bau
 TTO,lng,2.2316759999999998,0.012671962659543921,"S2 Russia out, Hormuz prolonged",2035,bau
 PER,lng,1.284594,0.007294216185805721,"S2 Russia out, Hormuz prolonged",2035,bau
+AGO,lng,0.689757,0.003916596740816784,"S2 Russia out, Hormuz prolonged",2035,bau
+EGY,lng,0.127411,0.0007234685655154022,"S2 Russia out, Hormuz prolonged",2035,bau
+MEX,lng,0.09056,0.000514220226613674,"S2 Russia out, Hormuz prolonged",2035,bau
+IDN,lng,0.007089000000000001,4.0252950380569076e-05,"S2 Russia out, Hormuz prolonged",2035,bau
 MOZ,lng,21.421364420338236,0.12163536734320254,"S2 Russia out, Hormuz prolonged",2035,bau
 NOR,pipeline,70.44452576,0.4,"S2 Russia out, Hormuz prolonged",2035,pledge
-USA,lng,61.581562433756545,0.34967408336915207,"S2 Russia out, Hormuz prolonged",2035,pledge
+USA,lng,22.654836033433526,0.12863929901731247,"S2 Russia out, Hormuz prolonged",2035,pledge
+DZA,pipeline,28.860982400322992,0.16387920616372956,"S2 Russia out, Hormuz prolonged",2035,pledge
 AZE,pipeline,12.346405,0.0701056887915658,"S2 Russia out, Hormuz prolonged",2035,pledge
+DZA,lng,9.248576,0.052515512881777686,"S2 Russia out, Hormuz prolonged",2035,pledge
 GBR,pipeline,6.801186785905228,0.038618681650730034,"S2 Russia out, Hormuz prolonged",2035,pledge
 TTO,lng,2.2316759999999998,0.012671962659543921,"S2 Russia out, Hormuz prolonged",2035,pledge
 PER,lng,1.284594,0.007294216185805721,"S2 Russia out, Hormuz prolonged",2035,pledge
+AGO,lng,0.689757,0.003916596740816784,"S2 Russia out, Hormuz prolonged",2035,pledge
+EGY,lng,0.127411,0.0007234685655154022,"S2 Russia out, Hormuz prolonged",2035,pledge
 MOZ,lng,21.421364420338236,0.12163536734320254,"S2 Russia out, Hormuz prolonged",2035,pledge
 NOR,pipeline,70.44452576,0.4,"S2 Russia out, Hormuz prolonged",2035,eu_mr
 USA,lng,70.44452576,0.4,"S2 Russia out, Hormuz prolonged",2035,eu_mr
@@ -120,63 +143,68 @@ AGO,lng,0.689757,0.003916596740816784,"S2 Russia out, Hormuz prolonged",2035,eu_
 EGY,lng,0.127411,0.0007234685655154022,"S2 Russia out, Hormuz prolonged",2035,eu_mr
 MOZ,lng,21.421364420338236,0.12163536734320254,"S2 Russia out, Hormuz prolonged",2035,eu_mr
 NOR,pipeline,77.03498804258993,0.3602299977383806,S3 S2 + tight LNG market,2030,bau
-USA,lng,85.53978128,0.4,S3 S2 + tight LNG market,2030,bau
+USA,lng,57.2351723189789,0.26764235990564084,S3 S2 + tight LNG market,2030,bau
+DZA,pipeline,28.860982400322992,0.13495934625248315,S3 S2 + tight LNG market,2030,bau
 AZE,pipeline,12.346405,0.05773409665187772,S3 S2 + tight LNG market,2030,bau
-DZA,lng,9.179974182165083,0.04292727451390595,S3 S2 + tight LNG market,2030,bau
+DZA,lng,9.248576,0.043248069432052214,S3 S2 + tight LNG market,2030,bau
 GBR,pipeline,6.801186785905228,0.03180362018295415,S3 S2 + tight LNG market,2030,bau
 NOR,lng,5.0382370000000005,0.02355973758458972,S3 S2 + tight LNG market,2030,bau
 TTO,lng,2.2316759999999998,0.010435733954918524,S3 S2 + tight LNG market,2030,bau
 PER,lng,1.284594,0.0060070015647811816,S3 S2 + tight LNG market,2030,bau
 AGO,lng,0.689757,0.0032254326100844104,S3 S2 + tight LNG market,2030,bau
-GNQ,lng,0.209792,0.000981026590719382,S3 S2 + tight LNG market,2030,bau
 EGY,lng,0.127411,0.0005957976421891547,S3 S2 + tight LNG market,2030,bau
 MEX,lng,0.09056,0.0004234754807406728,S3 S2 + tight LNG market,2030,bau
 IDN,lng,0.007089000000000001,3.3149488548703944e-05,S3 S2 + tight LNG market,2030,bau
 MOZ,lng,12.852818652202942,0.060102181510758905,S3 S2 + tight LNG market,2030,bau
-OMN,lng,0.41518325713684234,0.0019414744855510452,S3 S2 + tight LNG market,2030,bau
 NOR,pipeline,77.03498804258993,0.3602299977383806,S3 S2 + tight LNG market,2030,pledge
-USA,lng,85.53978128,0.4,S3 S2 + tight LNG market,2030,pledge
+USA,lng,57.332821318978944,0.26809898487493045,S3 S2 + tight LNG market,2030,pledge
+DZA,pipeline,28.860982400322992,0.13495934625248315,S3 S2 + tight LNG market,2030,pledge
 AZE,pipeline,12.346405,0.05773409665187772,S3 S2 + tight LNG market,2030,pledge
-DZA,lng,9.179974182165083,0.04292727451390595,S3 S2 + tight LNG market,2030,pledge
+DZA,lng,9.248576,0.043248069432052214,S3 S2 + tight LNG market,2030,pledge
 GBR,pipeline,6.801186785905228,0.03180362018295415,S3 S2 + tight LNG market,2030,pledge
 NOR,lng,5.0382370000000005,0.02355973758458972,S3 S2 + tight LNG market,2030,pledge
 TTO,lng,2.2316759999999998,0.010435733954918524,S3 S2 + tight LNG market,2030,pledge
 PER,lng,1.284594,0.0060070015647811816,S3 S2 + tight LNG market,2030,pledge
 AGO,lng,0.689757,0.0032254326100844104,S3 S2 + tight LNG market,2030,pledge
-GNQ,lng,0.209792,0.000981026590719382,S3 S2 + tight LNG market,2030,pledge
 EGY,lng,0.127411,0.0005957976421891547,S3 S2 + tight LNG market,2030,pledge
-MEX,lng,0.09056,0.0004234754807406728,S3 S2 + tight LNG market,2030,pledge
-IDN,lng,0.007089000000000001,3.3149488548703944e-05,S3 S2 + tight LNG market,2030,pledge
 MOZ,lng,12.852818652202942,0.060102181510758905,S3 S2 + tight LNG market,2030,pledge
-OMN,lng,0.41518325713684234,0.0019414744855510452,S3 S2 + tight LNG market,2030,pledge
 NOR,pipeline,77.03498804258993,0.3602299977383806,S3 S2 + tight LNG market,2030,eu_mr
-USA,lng,85.53978128,0.4,S3 S2 + tight LNG market,2030,eu_mr
+USA,lng,57.2351723189789,0.26764235990564084,S3 S2 + tight LNG market,2030,eu_mr
+DZA,pipeline,28.860982400322992,0.13495934625248315,S3 S2 + tight LNG market,2030,eu_mr
 AZE,pipeline,12.346405,0.05773409665187772,S3 S2 + tight LNG market,2030,eu_mr
-DZA,lng,9.179974182165083,0.04292727451390595,S3 S2 + tight LNG market,2030,eu_mr
+DZA,lng,9.248576,0.043248069432052214,S3 S2 + tight LNG market,2030,eu_mr
 GBR,pipeline,6.801186785905228,0.03180362018295415,S3 S2 + tight LNG market,2030,eu_mr
 NOR,lng,5.0382370000000005,0.02355973758458972,S3 S2 + tight LNG market,2030,eu_mr
 TTO,lng,2.2316759999999998,0.010435733954918524,S3 S2 + tight LNG market,2030,eu_mr
 PER,lng,1.284594,0.0060070015647811816,S3 S2 + tight LNG market,2030,eu_mr
 AGO,lng,0.689757,0.0032254326100844104,S3 S2 + tight LNG market,2030,eu_mr
-GNQ,lng,0.209792,0.000981026590719382,S3 S2 + tight LNG market,2030,eu_mr
 EGY,lng,0.127411,0.0005957976421891547,S3 S2 + tight LNG market,2030,eu_mr
 MEX,lng,0.09056,0.0004234754807406728,S3 S2 + tight LNG market,2030,eu_mr
 IDN,lng,0.007089000000000001,3.3149488548703944e-05,S3 S2 + tight LNG market,2030,eu_mr
 MOZ,lng,12.852818652202942,0.060102181510758905,S3 S2 + tight LNG market,2030,eu_mr
-OMN,lng,0.41518325713684234,0.0019414744855510452,S3 S2 + tight LNG market,2030,eu_mr
 NOR,pipeline,70.44452576,0.4,S3 S2 + tight LNG market,2035,bau
-USA,lng,70.15010820189181,0.3983282303064329,S3 S2 + tight LNG market,2035,bau
+USA,lng,31.12573280156883,0.17673897277759928,S3 S2 + tight LNG market,2035,bau
+DZA,pipeline,28.860982400322992,0.16387920616372956,S3 S2 + tight LNG market,2035,bau
 AZE,pipeline,12.346405,0.0701056887915658,S3 S2 + tight LNG market,2035,bau
+DZA,lng,9.248576,0.052515512881777686,S3 S2 + tight LNG market,2035,bau
 GBR,pipeline,6.801186785905228,0.038618681650730034,S3 S2 + tight LNG market,2035,bau
 TTO,lng,2.2316759999999998,0.012671962659543921,S3 S2 + tight LNG market,2035,bau
 PER,lng,1.284594,0.007294216185805721,S3 S2 + tight LNG market,2035,bau
+AGO,lng,0.689757,0.003916596740816784,S3 S2 + tight LNG market,2035,bau
+EGY,lng,0.127411,0.0007234685655154022,S3 S2 + tight LNG market,2035,bau
+MEX,lng,0.09056,0.000514220226613674,S3 S2 + tight LNG market,2035,bau
+IDN,lng,0.007089000000000001,4.0252950380569076e-05,S3 S2 + tight LNG market,2035,bau
 MOZ,lng,12.852818652202942,0.07298122040592153,S3 S2 + tight LNG market,2035,bau
 NOR,pipeline,70.44452576,0.4,S3 S2 + tight LNG market,2035,pledge
-USA,lng,70.15010820189181,0.3983282303064329,S3 S2 + tight LNG market,2035,pledge
+USA,lng,31.22338180156882,0.17729344595459348,S3 S2 + tight LNG market,2035,pledge
+DZA,pipeline,28.860982400322992,0.16387920616372956,S3 S2 + tight LNG market,2035,pledge
 AZE,pipeline,12.346405,0.0701056887915658,S3 S2 + tight LNG market,2035,pledge
+DZA,lng,9.248576,0.052515512881777686,S3 S2 + tight LNG market,2035,pledge
 GBR,pipeline,6.801186785905228,0.038618681650730034,S3 S2 + tight LNG market,2035,pledge
 TTO,lng,2.2316759999999998,0.012671962659543921,S3 S2 + tight LNG market,2035,pledge
 PER,lng,1.284594,0.007294216185805721,S3 S2 + tight LNG market,2035,pledge
+AGO,lng,0.689757,0.003916596740816784,S3 S2 + tight LNG market,2035,pledge
+EGY,lng,0.127411,0.0007234685655154022,S3 S2 + tight LNG market,2035,pledge
 MOZ,lng,12.852818652202942,0.07298122040592153,S3 S2 + tight LNG market,2035,pledge
 NOR,pipeline,70.44452576,0.4,S3 S2 + tight LNG market,2035,eu_mr
 USA,lng,70.44452576,0.4,S3 S2 + tight LNG market,2035,eu_mr

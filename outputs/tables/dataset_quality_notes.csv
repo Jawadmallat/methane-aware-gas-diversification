@@ -7,3 +7,8 @@ EDGAR 2026,1970-2025,kt CH4,IPCC 1.B.2 combines oil and gas and all segments (pr
 Climate TRACE v6,2021-2025,"t CH4, t CO2",Oil-and-gas production only (asset model); some 2025 values repeat 2024
 Shen et al. 2023,2019 (May 2018-Feb 2020),Gg CH4/yr,TROPOMI inversion with 95% intervals; oil and gas combined; offshore and some Gulf producers missing or weakly constrained (averaging kernel < 1)
 GEM GGIT summary,October 2026,mtpa,Nameplate liquefaction capacity by status; not available or spare supply
+IEA Methane Tracker 2026,2025,kt CH4,"Model estimates split by oil and gas, upstream and downstream, plus satellite-detected large emitters (not split by fuel); raw files not redistributed, country totals kept"
+IEA methane abatement 2025,2025 (no year column in the file),"kt CH4, USD/MBtu",Marginal abatement cost steps by country and measure; repeated measures are cost steps; two fully repeated rows sit in the 'Other' aggregate (0.01 kt each)
+GEM GGIT LNG terminals and pipelines,October 2026; November 2025,mtpa; km,"Unit-level status, capacity, planned start years and coordinates; pipeline lengths known or estimated from route geometry"
+GEM GOGET,March 2026,"million m3/y, million bbl/y","Field-level output covers national production unevenly and new fields rarely state a start year or output (see goget_coverage, goget_new_fields): not used for projections"
+Energy Institute Statistical Review 2026,2000-2025,bcm,"LNG exports by country (GIIGNL, S&P Global); used only to check Qatar's LNG share"
