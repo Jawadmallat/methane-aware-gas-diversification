@@ -1,7 +1,7 @@
 """Transport-chain emissions (pipeline or LNG) and delivered intensity (DI) by supplier.
 
-All chain parameters come from data/reference/transport_parameters.csv (entered by hand
-from the cited sources) and route lengths from data/reference/transport_routes.csv.
+Chain parameters come from data/reference/transport_parameters.csv (value, page and quote
+from the cited source) and route lengths from routes.py (GEM GGIT terminals and pipelines).
 Chain emissions are computed per MJ of gas delivered (net calorific value, as in the
 sources) and converted to gross calorific value to match the upstream intensities.
 """
@@ -10,11 +10,11 @@ import numpy as np
 import pandas as pd
 
 import config
+import routes as route_data
 
 PARAMETERS = config.REPO_ROOT / "data/reference/transport_parameters.csv"
-ROUTES = config.REPO_ROOT / "data/reference/transport_routes.csv"
 # Small suppliers without their own route use the nearest comparable export route.
-PROXY_ROUTE = {"GNQ": "NGA", "CMR": "NGA", "COG": "AGO", "SEN": "MRT", "MEX": "USA"}
+PROXY_ROUTE = {"GNQ": "NGA", "CMR": "NGA", "COG": "AGO", "SEN": "MRT", "MEX": "USA", "IDN": "QAT"}
 REQUIRED = [
     "liq_electricity",
     "liq_flared_ng",
@@ -59,14 +59,12 @@ def missing_parameters(params: pd.DataFrame) -> list[str]:
     return [p for p in REQUIRED if p not in params.index or pd.isna(params.at[p, "central"])]
 
 
-def load_routes(path=None) -> pd.DataFrame:
+def load_routes(table: pd.DataFrame | None = None) -> pd.DataFrame:
     """Return the shortest and longest route alternative per supplier and mode."""
-    routes = pd.read_csv(path or ROUTES)
-    routes["distance"] = pd.to_numeric(routes["distance"], errors="coerce")
-    routes = routes.dropna(subset=["distance"])
-    if (routes["distance"] <= 0).any():
+    table = route_data.all_routes() if table is None else table
+    if (table["distance"] <= 0).any():
         raise ValueError("Route distances must be positive.")
-    return routes.groupby(["iso3", "mode", "unit"], as_index=False)["distance"].agg(
+    return table.groupby(["iso3", "mode", "unit"], as_index=False)["distance"].agg(
         low="min", high="max"
     )
 
@@ -270,3 +268,40 @@ def headline(
     }
     components = ["up_ch4", "up_co2", "chain_fuel", "chain_co2", "chain_ch4"]
     return table[["iso3", "mode", *components, *renamed]].rename(columns=renamed)
+
+
+def lca_benchmark_check(params: pd.DataFrame, summary: pd.DataFrame) -> pd.DataFrame:
+    """Compare model components with published LCA results (data/reference/lca_benchmarks.csv).
+
+    - Liquefaction plant CO2 against JEC Table 40 (same inputs, so a consistency check).
+    - US LNG to Rotterdam against NETL's stage shares, as ratios to combustion CO2 (unit-free,
+      so independent of power-plant efficiency). NETL counts the feed pipeline upstream.
+    """
+    bench = pd.read_csv(config.REPO_ROOT / "data/reference/lca_benchmarks.csv")
+    ref = bench.set_index("benchmark_id")["value"]
+    p = params["central"]
+    combustion = p["ng_co2_ef"] / 1000 * (1 - p["ncv_below_gcv"] / 100)
+    plant = (
+        (p["liq_electricity"] / p["ccgt_efficiency"] + p["liq_flared_ng"]) * p["ng_co2_ef"] / 1000
+    )
+    us = summary.set_index(["iso3", "mode"]).loc[("USA", "lng")]
+    feed = pipeline_leg(central_parameters(params), p["us_feedgas_pipeline"])
+    feed_gwp100 = (feed["co2"] + config.GWP100_CH4 * feed["ch4"]).item() * (
+        1 - p["ncv_below_gcv"] / 100
+    )
+    rows = [
+        ("Liquefaction plant CO2 (g CO2/MJ LNG)", plant, ref["jec_liquefaction_co2"]),
+        (
+            "US LNG: liquefaction, shipping, regasification / combustion",
+            (us["chain_gwp100_headline"] - feed_gwp100) / combustion,
+            ref["netl_lng_chain_share"] / ref["netl_stack_share"],
+        ),
+        (
+            "US LNG: upstream and chain / combustion",
+            us["di_gwp100_headline"] / combustion,
+            (ref["netl_upstream_share"] + ref["netl_lng_chain_share"]) / ref["netl_stack_share"],
+        ),
+    ]
+    table = pd.DataFrame(rows, columns=["check", "model", "published"])
+    table["model_over_published"] = table["model"] / table["published"]
+    return table
