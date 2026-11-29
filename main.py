@@ -94,6 +94,10 @@ def run_supplier_intensity(
     names = data_processing.countries().set_index("iso3")["name"]
     summary.insert(1, "name", summary["iso3"].map(names))
     summary.to_csv(config.TABLES / "supplier_intensity.csv", index=False)
+    if params is not None:
+        transport.lca_benchmark_check(params, summary).to_csv(
+            config.TABLES / "lca_benchmark_check.csv", index=False
+        )
     return summary, draws
 
 
