@@ -33,7 +33,7 @@ def parse_args() -> argparse.Namespace:
         "--manual-folder",
         type=Path,
         default=None,
-        help="Folder with hand-downloaded GEM and IEA files to import (used with --refresh).",
+        help="Folder with hand-downloaded GEM, IEA and EI files to import (subfolders searched).",
     )
     return parser.parse_args()
 
@@ -46,6 +46,10 @@ def run_audit(year: int) -> None:
         "source_comparison": data_audit.source_comparison(year),
         "emission_source_coverage": data_audit.coverage(year),
         "climate_trace_carried_forward": data_audit.climate_trace_carried_forward(),
+        "goget_coverage": data_audit.goget_coverage(year),
+        "goget_new_fields": data_audit.goget_new_fields(),
+        "lng_capacity_crosscheck": data_audit.lng_capacity_crosscheck(),
+        "hormuz_lng_share": data_audit.hormuz_lng_share(),
         "dataset_quality_notes": data_audit.dataset_notes(),
     }
     for name, table in tables.items():
@@ -57,7 +61,7 @@ def run_audit(year: int) -> None:
 
 def run_intensity(year: int, eu_suppliers: list[str]) -> pd.DataFrame:
     """Compute upstream intensities by source, their summary and rank agreement."""
-    members = intensity.source_members(year)
+    members = intensity.source_members(year, iea=data_processing.iea_methane())
     members.to_csv(config.TABLES / "upstream_intensity_members.csv", index=False)
     intensity.summary(members).to_csv(config.TABLES / "upstream_intensity_summary.csv", index=False)
     intensity.rank_agreement(members, eu_suppliers).to_csv(
@@ -257,6 +261,9 @@ def run_levers(pipeline: pd.DataFrame, results: dict) -> None:
             gwp=gwp,
         )
         table.to_csv(config.TABLES / f"levers_{gwp}.csv", index=False)
+    abatement = levers.no_net_cost_abatement()
+    if abatement is not None:
+        abatement.to_csv(config.TABLES / "iea_no_net_cost_abatement.csv", index=False)
     levers.footprint_table(results["grid"], results["eu_base"]).to_csv(
         config.TABLES / "import_footprints.csv", index=False
     )
@@ -269,9 +276,12 @@ def main() -> None:
         folder.mkdir(parents=True, exist_ok=True)
     if args.refresh:
         print("Downloading open datasets")
-        missing = data_download.run_all(args.manual_folder)
-        for item in missing:
+        data_download.run_all()
+    if args.manual_folder is not None:
+        print("Importing hand-downloaded files")
+        for item in data_download.import_manual(args.manual_folder):
             print(f"  missing manual file: {item}")
+        data_processing.write_derived()
     print("Auditing data")
     run_audit(config.BASE_YEAR)
     print("Computing upstream intensities")
