@@ -137,7 +137,16 @@ def collect() -> dict[str, str]:
     n["NorwayTopThree"] = pct(ranks.loc[("NOR", "pipeline"), "prob_top3"])
 
     lev = table("levers_gwp100").set_index("lever")["mt_co2e_per_year"]
-    keys = ("Procurement", "WorstMix", "Pledge", "EUMR", "USRules", "Diversification", "MRV")
+    keys = (
+        "Procurement",
+        "WorstMix",
+        "Pledge",
+        "NoNetCost",
+        "EUMR",
+        "USRules",
+        "Diversification",
+        "MRV",
+    )
     for key, value in zip(keys, lev.to_numpy(), strict=True):
         n[f"Lever{key}"] = fmt(abs(value), 0)
     eur = table("levers_gwp100").set_index("lever")["eur_m_at_80"]
