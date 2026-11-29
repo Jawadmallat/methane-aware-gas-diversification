@@ -1,0 +1,5 @@
+benchmark_id,description,value,unit,source_id,location,quote
+jec_liquefaction_co2,"LNG plant including on-site CCGT, net CO2 (pathway GRCG1)",2.95,g CO2/MJ LNG,JEC_MAIN,"Table 40, GRCG1 column, net GHG emissions at plant (PDF p. 149)",g CO2/MJ LNG 2.95 0.91
+netl_lng_chain_share,"US LNG to Rotterdam: liquefaction, ocean transport and regasification, share of cradle-to-grave GHG (100-yr)",11,percent,NETL2019,"Section 6, discussion of Exhibit 6-3 (PDF p. 30)",accounting for 11 percent of the cradle-to-grave emissions in this scenario
+netl_upstream_share,"US LNG to Rotterdam: extraction, processing and transport in the exporting country, share of cradle-to-grave GHG",23,percent,NETL2019,"Section 6, discussion of Exhibit 6-3 (PDF p. 30)",account for 23 percent of the cradle-to-grave emissions
+netl_stack_share,"US LNG to Rotterdam: power plant stack, share of cradle-to-grave GHG",65,percent,NETL2019,"Section 6, discussion of Exhibit 6-3 (PDF p. 30)",stack account for 65 percent of the total life cycle GHG emissions

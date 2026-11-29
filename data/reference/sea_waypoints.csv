@@ -1,0 +1,59 @@
+waypoint,lat,lon,description
+dover,51.05,1.6,Strait of Dover
+ushant,48.6,-5.8,West of Ushant (entrance to the English Channel)
+finisterre,43.3,-9.9,Off Cape Finisterre
+roca,38.8,-9.8,Off Cabo da Roca
+st_vincent,36.9,-9.6,Off Cape St Vincent
+gibraltar,35.95,-5.6,Strait of Gibraltar
+gata,36.6,-2.0,Off Cabo de Gata
+palos,37.5,-0.3,Off Cabo de Palos
+nao,38.8,0.6,Off Cap de la Nau
+cap_bon,37.6,10.5,North of Cap Bon (Strait of Sicily)
+malta_north,36.4,14.6,Between Malta and Sicily
+crete_south,33.9,24.0,South of Crete
+port_said,31.4,32.35,Suez Canal north entrance
+suez,29.85,32.55,Suez Canal south entrance
+bab_el_mandeb,12.6,43.3,Strait of Bab-el-Mandeb
+aden_east,13.5,51.0,Eastern Gulf of Aden
+aden_mid,12.2,46.0,Central Gulf of Aden
+dhofar_off,17.0,56.5,Off Dhofar (Oman)
+masirah_off,20.0,59.5,Off Masirah Island (Oman)
+ras_al_hadd,22.8,60.3,Off Ras al Hadd (Oman)
+hormuz,26.5,56.6,Strait of Hormuz
+madagascar_east,-18.0,51.5,East of Madagascar
+madagascar_south,-27.5,46.0,South of Madagascar
+mozambique_north_off,-16.0,41.5,Off northern Mozambique
+mozambique_channel,-20.0,40.0,Mozambique Channel
+maputo_off,-26.5,35.0,Off Maputo
+durban_off,-31.0,31.5,Off the Eastern Cape
+algoa_off,-34.5,26.0,Off Algoa Bay
+agulhas,-35.3,20.0,Off Cape Agulhas
+cape_point_off,-34.6,17.8,Off Cape Point
+benguela,-30.0,14.0,Off the Namibian-South African border
+liberia_off,2.0,-12.0,Off Liberia
+palmas,3.8,-8.0,Off Cape Palmas
+niger_delta_off,3.9,6.8,Off the Niger Delta
+bissau_off,11.0,-17.8,Off the Bijagos Islands
+cap_vert,14.7,-18.0,Off Cap-Vert (Dakar)
+cap_blanc,21.0,-17.8,Off Cap Blanc
+canaries,28.2,-15.0,Between Gran Canaria and Fuerteventura
+tobago_east,11.5,-60.0,East of Tobago
+dragons_mouth,10.7,-61.85,Dragon's Mouths (Gulf of Paria exit)
+peru_north,-5.0,-82.0,Off northern Peru
+panama_pacific,8.85,-79.5,Panama Canal Pacific entrance
+panama_atlantic,9.4,-79.9,Panama Canal Atlantic entrance
+mona,18.3,-67.9,Mona Passage
+dry_tortugas,24.3,-83.0,South of the Dry Tortugas
+florida_strait,24.2,-81.0,Straits of Florida
+florida_east,25.6,-79.8,Between Miami and Bimini
+grand_bahama_off,27.5,-79.7,West of Grand Bahama
+mississippi_mouth,28.93,-89.43,Mississippi River Southwest Pass
+ob_gulf_north,72.8,74.0,Northern Gulf of Ob
+bely_north,73.8,70.5,North of Bely Island
+kara_gate,70.45,57.9,Kara Gate strait
+north_cape_off,71.4,25.0,Off the North Cape
+sorvaer_off,71.0,21.0,Off Soroya (Norway)
+andoya_off,69.4,15.0,Off Andoya (Norway)
+rost_off,67.5,11.0,Off Rost (Lofoten)
+froya_off,63.0,5.0,Off Froya (Norway)
+stad_off,61.5,4.0,Off Stad (Norway)

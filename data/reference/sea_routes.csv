@@ -1,0 +1,31 @@
+route_id,iso3,origin_terminal,destination_terminal,waypoints
+USA_rtm,USA,Sabine Pass LNG Terminal,Gate LNG Terminal,dry_tortugas;florida_strait;florida_east;grand_bahama_off;ushant;dover
+USA_bcn,USA,Sabine Pass LNG Terminal,Barcelona LNG Terminal,dry_tortugas;florida_strait;florida_east;grand_bahama_off;st_vincent;gibraltar;gata;palos;nao
+QAT_rtm_suez,QAT,QatarEnergy LNG (N),Gate LNG Terminal,hormuz;ras_al_hadd;masirah_off;dhofar_off;aden_east;aden_mid;bab_el_mandeb;suez;port_said;crete_south;malta_north;cap_bon;gata;gibraltar;st_vincent;roca;finisterre;ushant;dover
+QAT_bcn_suez,QAT,QatarEnergy LNG (N),Barcelona LNG Terminal,hormuz;ras_al_hadd;masirah_off;dhofar_off;aden_east;aden_mid;bab_el_mandeb;suez;port_said;crete_south;malta_north;cap_bon
+QAT_rtm_cape,QAT,QatarEnergy LNG (N),Gate LNG Terminal,hormuz;ras_al_hadd;madagascar_east;madagascar_south;algoa_off;agulhas;cape_point_off;benguela;liberia_off;bissau_off;cap_vert;cap_blanc;canaries;finisterre;ushant;dover
+QAT_bcn_cape,QAT,QatarEnergy LNG (N),Barcelona LNG Terminal,hormuz;ras_al_hadd;madagascar_east;madagascar_south;algoa_off;agulhas;cape_point_off;benguela;liberia_off;bissau_off;cap_vert;cap_blanc;canaries;st_vincent;gibraltar;gata;palos;nao
+ARE_rtm_suez,ARE,Das Island LNG Terminal,Gate LNG Terminal,hormuz;ras_al_hadd;masirah_off;dhofar_off;aden_east;aden_mid;bab_el_mandeb;suez;port_said;crete_south;malta_north;cap_bon;gata;gibraltar;st_vincent;roca;finisterre;ushant;dover
+ARE_bcn_suez,ARE,Das Island LNG Terminal,Barcelona LNG Terminal,hormuz;ras_al_hadd;masirah_off;dhofar_off;aden_east;aden_mid;bab_el_mandeb;suez;port_said;crete_south;malta_north;cap_bon
+OMN_rtm_suez,OMN,Oman Qalhat LNG Terminal,Gate LNG Terminal,ras_al_hadd;masirah_off;dhofar_off;aden_east;aden_mid;bab_el_mandeb;suez;port_said;crete_south;malta_north;cap_bon;gata;gibraltar;st_vincent;roca;finisterre;ushant;dover
+OMN_bcn_suez,OMN,Oman Qalhat LNG Terminal,Barcelona LNG Terminal,ras_al_hadd;masirah_off;dhofar_off;aden_east;aden_mid;bab_el_mandeb;suez;port_said;crete_south;malta_north;cap_bon
+RUS_rtm,RUS,Yamal LNG Terminal,Gate LNG Terminal,ob_gulf_north;bely_north;kara_gate;north_cape_off;sorvaer_off;andoya_off;rost_off;froya_off;stad_off
+RUS_bcn,RUS,Yamal LNG Terminal,Barcelona LNG Terminal,ob_gulf_north;bely_north;kara_gate;north_cape_off;sorvaer_off;andoya_off;rost_off;froya_off;stad_off;dover;ushant;finisterre;roca;st_vincent;gibraltar;gata;palos;nao
+NGA_rtm,NGA,Nigeria LNG Terminal,Gate LNG Terminal,niger_delta_off;palmas;bissau_off;cap_vert;cap_blanc;canaries;finisterre;ushant;dover
+NGA_bcn,NGA,Nigeria LNG Terminal,Barcelona LNG Terminal,niger_delta_off;palmas;bissau_off;cap_vert;cap_blanc;canaries;st_vincent;gibraltar;gata;palos;nao
+DZA_rtm,DZA,Arzew-Bethioua LNG Terminal,Gate LNG Terminal,gibraltar;st_vincent;roca;finisterre;ushant;dover
+DZA_bcn,DZA,Arzew-Bethioua LNG Terminal,Barcelona LNG Terminal,nao
+NOR_rtm,NOR,Hammerfest LNG Snohvit Terminal,Gate LNG Terminal,sorvaer_off;andoya_off;rost_off;froya_off;stad_off
+NOR_bcn,NOR,Hammerfest LNG Snohvit Terminal,Barcelona LNG Terminal,sorvaer_off;andoya_off;rost_off;froya_off;stad_off;dover;ushant;finisterre;roca;st_vincent;gibraltar;gata;palos;nao
+TTO_rtm,TTO,Atlantic LNG Terminal,Gate LNG Terminal,dragons_mouth;tobago_east;ushant;dover
+TTO_bcn,TTO,Atlantic LNG Terminal,Barcelona LNG Terminal,dragons_mouth;tobago_east;st_vincent;gibraltar;gata;palos;nao
+PER_rtm,PER,Peru LNG Terminal,Gate LNG Terminal,peru_north;panama_pacific;panama_atlantic;mona;ushant;dover
+PER_bcn,PER,Peru LNG Terminal,Barcelona LNG Terminal,peru_north;panama_pacific;panama_atlantic;mona;st_vincent;gibraltar;gata;palos;nao
+AGO_rtm,AGO,Angola LNG Terminal,Gate LNG Terminal,liberia_off;bissau_off;cap_vert;cap_blanc;canaries;finisterre;ushant;dover
+AGO_bcn,AGO,Angola LNG Terminal,Barcelona LNG Terminal,liberia_off;bissau_off;cap_vert;cap_blanc;canaries;st_vincent;gibraltar;gata;palos;nao
+EGY_rtm,EGY,Damietta SEGAS LNG Terminal,Gate LNG Terminal,crete_south;malta_north;cap_bon;gata;gibraltar;st_vincent;roca;finisterre;ushant;dover
+EGY_bcn,EGY,Damietta SEGAS LNG Terminal,Barcelona LNG Terminal,crete_south;malta_north;cap_bon
+MRT_rtm,MRT,Greater Tortue Ahmeyim FLNG Terminal,Gate LNG Terminal,cap_blanc;canaries;finisterre;ushant;dover
+MRT_bcn,MRT,Greater Tortue Ahmeyim FLNG Terminal,Barcelona LNG Terminal,cap_blanc;canaries;st_vincent;gibraltar;gata;palos;nao
+MOZ_rtm,MOZ,Coral South FLNG Terminal,Gate LNG Terminal,mozambique_north_off;mozambique_channel;maputo_off;durban_off;algoa_off;agulhas;cape_point_off;benguela;liberia_off;bissau_off;cap_vert;cap_blanc;canaries;finisterre;ushant;dover
+MOZ_bcn,MOZ,Coral South FLNG Terminal,Barcelona LNG Terminal,mozambique_north_off;mozambique_channel;maputo_off;durban_off;algoa_off;agulhas;cape_point_off;benguela;liberia_off;bissau_off;cap_vert;cap_blanc;canaries;st_vincent;gibraltar;gata;palos;nao
