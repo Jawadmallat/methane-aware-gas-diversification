@@ -39,11 +39,14 @@ SCENARIOS = (
 )
 
 
-def lng_growth() -> pd.Series:
-    """Capacity growth ratio (operating + construction) / operating for Atlantic LNG exporters."""
-    gem = dp.gem_lng_capacity_summary().dropna(subset=["iso3"]).set_index("iso3")
-    gem = gem.loc[gem.index.isin(ATLANTIC_LNG) & gem["Operating"].gt(0)]
-    return (gem["Operating"] + gem["Construction"]) / gem["Operating"]
+def lng_growth(year: int) -> pd.Series:
+    """Capacity growth ratio for Atlantic LNG exporters by a target year (GEM GGIT units).
+
+    (operating + under construction with a planned start by that year) / operating.
+    """
+    gem = dp.lng_export_capacity(year).set_index("iso3")
+    gem = gem.loc[gem.index.isin(ATLANTIC_LNG) & gem["operating"].gt(0)]
+    return (gem["operating"] + gem["construction"]) / gem["operating"]
 
 
 def lng_export_base(year: int) -> pd.Series:
@@ -73,7 +76,7 @@ def availability(
     available = base.copy()
     available.loc[pipe.index] = pipe
     available = available.drop(index="RUS", level="iso3", errors="ignore")
-    increment = (lng_growth() - 1) * lng_export_base(config.BASE_YEAR + 1)
+    increment = (lng_growth(year) - 1) * lng_export_base(config.BASE_YEAR + 1)
     for iso3, extra in increment.dropna().items():
         key = (iso3, "lng")
         current = available.get(key, 0.0)

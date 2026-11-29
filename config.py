@@ -6,6 +6,8 @@ REPO_ROOT = Path(__file__).resolve().parent
 DATA_RAW = REPO_ROOT / "data" / "raw"
 DATA_MANUAL = REPO_ROOT / "data" / "manual"
 DATA_PROCESSED = REPO_ROOT / "data" / "processed"
+# Tables derived from raw files that are not redistributed (IEA, Energy Institute).
+DATA_DERIVED = REPO_ROOT / "data" / "derived"
 OUTPUTS = REPO_ROOT / "outputs"
 FIGURES = OUTPUTS / "figures"
 TABLES = OUTPUTS / "tables"

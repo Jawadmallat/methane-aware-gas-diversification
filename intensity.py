@@ -79,7 +79,8 @@ def source_members(year: int, iea: pd.DataFrame | None = None) -> pd.DataFrame:
 
     Members: EDGAR (year), Climate TRACE (year), TROPOMI satellite and UNFCCC reported
     (2019, Shen et al. 2023; satellite kept only where averaging kernel >= 1) and, when
-    supplied, IEA gas-attributed upstream emissions (its own year).
+    supplied, IEA gas-attributed upstream emissions (its own year) with two sensitivity
+    variants (see allocation_variants).
     """
     prod = production(year)
     edgar = dp.edgar_oil_gas_ch4()
@@ -105,11 +106,31 @@ def source_members(year: int, iea: pd.DataFrame | None = None) -> pd.DataFrame:
     if iea is not None:
         iea_year = int(iea["year"].iloc[0])
         members.append(gas_attributed(iea, production(iea_year), False, "iea"))
+        members += allocation_variants(iea, edgar[edgar["year"].eq(year)], prod, iea_year)
     table = pd.concat(members, ignore_index=True)
     table = add_co2e(table, upstream_co2_intensity(year))
     names = dp.countries().set_index("iso3")["name"]
     table.insert(1, "name", table["iso3"].map(names))
     return table
+
+
+def allocation_variants(iea, edgar, prod, iea_year) -> list[pd.DataFrame]:
+    """Sensitivity members (not in the ensemble) that test allocation and boundary choices.
+
+    iea_energy_share: all IEA upstream oil and gas methane allocated by energy share, the
+    rule used for EDGAR and Climate TRACE. edgar_upstream: EDGAR scaled by IEA's upstream
+    share of each country's oil and gas methane, to narrow EDGAR's wider boundary.
+    """
+    total = iea.set_index("iso3")
+    combined = total["upstream_total_kt"].rename("ch4_kt").reset_index()
+    downstream = total.filter(like="downstream_kt").sum(axis=1)
+    upstream_share = total["upstream_total_kt"] / (total["upstream_total_kt"] + downstream)
+    narrowed = edgar.set_index("iso3")["ch4_kt"] * upstream_share
+    narrowed = narrowed.dropna().rename("ch4_kt").reset_index()
+    return [
+        gas_attributed(combined, production(iea_year), True, "iea_energy_share"),
+        gas_attributed(narrowed, prod, True, "edgar_upstream"),
+    ]
 
 
 ENSEMBLE = ("iea", "edgar", "climate_trace", "satellite_2019")

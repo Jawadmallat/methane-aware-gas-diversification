@@ -55,7 +55,7 @@ def plot_source_comparison(table: pd.DataFrame, path: Path, top: int = 12) -> No
     apply_style()
     data = table.head(top).iloc[::-1].reset_index(drop=True)
     left = [
-        ("iea", "IEA 2026 (2025)"),
+        ("iea", "IEA 2026 (2025, upstream)"),
         ("edgar", "EDGAR 2026 (2024, all oil and gas)"),
         ("climate_trace", "Climate TRACE (2024, production)"),
     ]
