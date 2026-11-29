@@ -94,6 +94,8 @@ def collect() -> dict[str, str]:
         f"EU {config.BASE_YEAR + 2} Jan-Sep monthly, by origin", "intensity_gwp100"
     ]
     n["ObservedChangeTwentySix"] = fmt(monthly_26 - monthly_24, 2)
+    upstream_only = port.loc[f"EU {config.BASE_YEAR} annual, by origin", "intensity_gwp100"]
+    n["ChainShareBaseline"] = pct(1 - upstream_only / base["intensity_gwp100"])
     n["USIntensity"] = fmt(port.loc[f"US {config.BASE_YEAR + 1}", "intensity_gwp100"], 2)
 
     bt = table("backtest_metrics").set_index("model")
@@ -135,6 +137,50 @@ def collect() -> dict[str, str]:
     n["SourceGapHigh"] = fmt(gaps.max(), 1)
     ranks = table("rank_stability").set_index(["iso3", "mode"])
     n["NorwayTopThree"] = pct(ranks.loc[("NOR", "pipeline"), "prob_top3"])
+
+    n["BacktestDeclineAPE"] = pct(bt.loc["decline", "median_ape_h5plus"])
+    n["CapThirtyMin"] = fmt(sens.loc["share cap 0.30", "min_intensity"], 2)
+    tau_all = table("rank_agreement").set_index(["source_a", "source_b"])["tau"]
+    n["TauIeaTrace"] = fmt(tau_all[("climate_trace", "iea")], 2)
+    n["TauIeaShareTrace"] = fmt(tau_all[("climate_trace", "iea_energy_share")], 2)
+
+    di = table("supplier_intensity").set_index(["iso3", "mode"])["di_gwp100_headline"]
+    for (iso3, mode), key in {
+        ("NOR", "pipeline"): "NorwayPipe",
+        ("GBR", "pipeline"): "UKPipe",
+        ("DZA", "pipeline"): "AlgeriaPipe",
+        ("RUS", "pipeline"): "RussiaPipe",
+        ("USA", "lng"): "USLNG",
+        ("QAT", "lng"): "QatarLNG",
+        ("NOR", "lng"): "NorwayLNG",
+    }.items():
+        n[f"DI{key}"] = fmt(di[(iso3, mode)], 1)
+
+    hormuz = table("hormuz_lng_share").set_index("year")
+    n["QatarLNGShare"] = pct(hormuz.loc[2025, "qatar_share"])
+    n["HormuzLNGShare"] = pct(hormuz.loc[2025, "qatar_uae_share"])
+    goget = table("goget_coverage")
+    big = goget[goget["eia_production_bcm"].ge(10)].set_index("iso3")["coverage"]
+    names = table("upstream_intensity_summary").set_index("iso3")["name"]
+    n["GogetCoverageMin"] = pct(big.min())
+    n["GogetCoverageMinName"] = names[big.idxmin()]
+    n["GogetCoverageMax"] = pct(big.max())
+    n["GogetCoverageMaxName"] = names[big.idxmax()]
+    new_fields = table("goget_new_fields")
+    n["GogetNewStartYear"] = pct(new_fields["share_with_start_year"].max())
+    n["GogetNewOutput"] = pct(new_fields["share_with_production_estimate"].max())
+    checks = table("lca_benchmark_check")
+    n["LCALiquefactionModel"] = fmt(checks.loc[0, "model"], 2)
+    n["LCALiquefactionJEC"] = fmt(checks.loc[0, "published"], 2)
+    n["LCAChainRatio"] = fmt(checks.loc[1, "model_over_published"], 2)
+    routes = pd.read_csv(config.TABLES / "sea_distance_checks.csv")
+    n["RouteCheckError"] = pct((routes["computed_over_reference"] - 1).abs().max(), 1)
+    abatable = table("iea_no_net_cost_abatement").set_index("iso3")["share"]
+    suppliers = annual.groupby("iso3")["bcm"].sum()
+    others = abatable.reindex(suppliers[suppliers.gt(1)].index.drop("USA")).dropna()
+    n["NoNetCostShareUS"] = pct(abatable["USA"])
+    n["NoNetCostShareMin"] = pct(others.min())
+    n["NoNetCostShareMax"] = pct(others.max())
 
     lev = table("levers_gwp100").set_index("lever")["mt_co2e_per_year"]
     keys = (
