@@ -13,6 +13,7 @@ import intensity
 import levers
 import portfolio
 import reporting
+import routes
 import scenario_analysis
 import scenarios
 import supply_projection
@@ -98,6 +99,7 @@ def run_supplier_intensity(
         transport.lca_benchmark_check(params, summary).to_csv(
             config.TABLES / "lca_benchmark_check.csv", index=False
         )
+        routes.distance_checks().to_csv(config.TABLES / "sea_distance_checks.csv", index=False)
     return summary, draws
 
 

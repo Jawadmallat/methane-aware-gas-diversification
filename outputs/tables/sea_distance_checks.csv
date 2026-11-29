@@ -1,0 +1,3 @@
+check_id,reference_km,computed_km,computed_over_reference,source_id
+new_orleans_rotterdam,8990,8961.990614734117,0.9968843842863312,NETL2019
+oran_rotterdam,2956,2997.862137340087,1.0141617514682297,NETL2019
