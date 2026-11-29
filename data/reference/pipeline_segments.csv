@@ -1,0 +1,15 @@
+route_id,iso3,pipeline,segment,length_field,note
+NOR_pipe_europipe2,NOR,Europipe II Gas Pipeline,,LengthKnownKm,Karsto to Dornum
+NOR_pipe_zeepipe,NOR,Zeepipe Gas Pipeline,Zeepipe I,LengthKnownKm,Sleipner to Zeebrugge
+DZA_pipe_transmed,DZA,Trans-Mediterranean Gas Pipeline,Hassi R'Mel-Oued Safsaf Gas Pipeline (GO1),LengthKnownKm,Algerian section
+DZA_pipe_transmed,DZA,Trans-Mediterranean Gas Pipeline,TTP: Phase 1,LengthKnownKm,Tunisian section
+DZA_pipe_transmed,DZA,Trans-Mediterranean Gas Pipeline,,LengthKnownKm,Offshore El Haouaria to Mazara del Vallo (EU entry)
+DZA_pipe_medgaz,DZA,Medgaz Gas Pipeline,Onshore Segment (Hassi R'Mel-Mocta Douz),LengthEstimateKm,Known length (845 km) is far above the route estimate; estimate used
+DZA_pipe_medgaz,DZA,Medgaz Gas Pipeline,Onshore Segment (Mocta Douz–Beni Saf),LengthKnownKm,
+DZA_pipe_medgaz,DZA,Medgaz Gas Pipeline,Offshore Segment (Beni Saf–Almería),LengthKnownKm,Route estimate (805 km) is wrong for this segment; known length used
+AZE_pipe_sgc,AZE,South Caucasus Gas Pipeline,Main Line,LengthKnownKm,Sangachal to Erzurum
+AZE_pipe_sgc,AZE,Trans-Anatolian Gas Pipeline,Main Line (Phase 0 and 1),LengthKnownKm,
+AZE_pipe_sgc,AZE,Trans-Adriatic Gas Pipeline,,LengthKnownKm,To Melendugno (EU entry via Greece)
+LBY_pipe_greenstream,LBY,Wafa-Mellitah Gas Pipeline,Pipeline 2,LengthKnownKm,"Pipeline 1's known length (5,246 km) is a data error"
+LBY_pipe_greenstream,LBY,Greenstream Gas Pipeline,,LengthKnownKm,Mellitah to Gela
+GBR_pipe_interconnector,GBR,Zeebrugge-Bacton Gas Pipeline,,LengthKnownKm,Interconnector UK

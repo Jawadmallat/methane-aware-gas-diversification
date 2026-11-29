@@ -7,6 +7,8 @@ CHANGELOG.md
 research_study/
 friend_work/
 manual_downloads/
+# Raw files whose licence does not clearly allow redistribution (derived tables are kept)
+data/raw/restricted/
 aidams_lecture_*.pdf
 lecture_4_uncertainty.pdf
 Session 6*.pdf

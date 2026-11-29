@@ -7,8 +7,10 @@ values use illustrative carbon values, not a market price forecast.
 import numpy as np
 import pandas as pd
 
+import data_processing as dp
 import scenario_analysis
 import scenarios as sc
+import transport
 
 GCV_MJ_PER_M3 = 38.5  # common calorific value used by the LP (volume weighting)
 CARBON_VALUES_EUR = (50, 80, 100)  # illustrative EUR per t CO2e
@@ -41,6 +43,40 @@ def us_rule_effect(mix: pd.DataFrame, components: pd.DataFrame, year: int, gwp: 
     return float(share * (after - before))
 
 
+def no_net_cost_abatement() -> pd.DataFrame | None:
+    """IEA upstream gas methane abatable at no net cost, by country (kt and share).
+
+    Satellite-detected emitters are allocated to gas by the same gas share as their
+    emissions. Returns None without the IEA files.
+    """
+    methane, abatement = dp.iea_methane(), dp.iea_abatement()
+    if methane is None or abatement is None:
+        return None
+    upstream = abatement[abatement["segment"].eq("upstream")]
+    saved = upstream.pivot_table(
+        index="iso3", columns="fuel", values="no_net_cost_kt", aggfunc="sum", fill_value=0.0
+    )
+    table = methane.set_index("iso3")[["ch4_kt", "gas_share_upstream"]]
+    table = table.join(saved[["gas", "satellite"]], how="left").fillna(0.0)
+    table["no_net_cost_kt"] = table["gas"] + table["satellite"] * table["gas_share_upstream"]
+    table["share"] = (table["no_net_cost_kt"] / table["ch4_kt"]).where(table["ch4_kt"].gt(0))
+    table["share"] = table["share"].clip(upper=1.0)
+    return table[["ch4_kt", "no_net_cost_kt", "share"]].reset_index()
+
+
+def abatement_effect(mix: pd.DataFrame, components: pd.DataFrame, shares: pd.Series, gwp: str):
+    """Portfolio intensity change if each supplier cut upstream methane by its abatable share."""
+    after = components.copy()
+    after["up_ch4"] = after["up_ch4"] * (1 - after["iso3"].map(shares).fillna(0.0))
+    change = (
+        transport.add_delivered(after)[f"di_{gwp}"]
+        - transport.add_delivered(components)[f"di_{gwp}"]
+    )
+    table = components[["iso3", "mode"]].assign(change=change.to_numpy())
+    merged = mix.merge(table, on=["iso3", "mode"])
+    return float((merged["share"] * merged["change"]).sum())
+
+
 def lever_table(eu_base, pipeline, components, grid, split, year=2030, gwp="gwp100"):
     """Rows: lever, intensity effect (g/MJ), Mt CO2e per year, and the result it comes from."""
     scenario = sc.SCENARIOS[1]
@@ -58,6 +94,8 @@ def lever_table(eu_base, pipeline, components, grid, split, year=2030, gwp="gwp1
         supply, components, "bau", year, gwp, demand, cap=0.30
     ).get("intensity", np.nan)
     epistemic = split[split["year"].eq(year) & split["gwp"].eq(gwp)].iloc[0]
+    abatement = no_net_cost_abatement()
+    abatable = None if abatement is None else abatement.set_index("iso3")["share"]
     rows = [
         (
             "Methane criterion in procurement (lowest-intensity mix vs pro-rata mix)",
@@ -73,6 +111,13 @@ def lever_table(eu_base, pipeline, components, grid, split, year=2030, gwp="gwp1
             "Supplier abatement at pledge level (-30% upstream methane), lowest mix",
             pledge["min_intensity"] - bau["min_intensity"],
             "scenario_results.csv: S2 2030",
+        ),
+        (
+            "Supplier abatement at no net cost (IEA 2025 measures), lowest mix",
+            abatement_effect(best["mix"], components, abatable, gwp)
+            if abatable is not None
+            else np.nan,
+            "iea_no_net_cost_abatement.csv; scenario_min_mix.csv",
         ),
         (
             "EU-MR-style intensity cap in force by 2035, lowest mix",

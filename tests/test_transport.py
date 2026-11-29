@@ -76,16 +76,19 @@ def test_delivered_equals_upstream_when_chain_is_zero():
     assert out["di_gwp100"].item() == pytest.approx(29.8 * 0.1 + 2.0)
 
 
-def test_template_reports_missing_values_before_entry():
-    missing = transport.missing_parameters(transport.load_parameters())
-    assert "liq_electricity" in missing
-    assert "feedgas_pipeline_other" not in missing
+def test_missing_parameters_lists_required_values_without_a_central_value(params):
+    params.loc["liq_electricity", "central"] = np.nan
+    assert transport.missing_parameters(params) == ["liq_electricity"]
 
 
-def test_routes_give_shortest_and_longest_alternative(tmp_path):
-    path = tmp_path / "routes.csv"
-    path.write_text(
-        "iso3,mode,unit,distance\nQAT,lng,nm,6000\nQAT,lng,nm,11000\nNOR,pipeline,km,650\n"
+def test_routes_give_shortest_and_longest_alternative():
+    table = pd.DataFrame(
+        {
+            "iso3": ["QAT", "QAT", "NOR"],
+            "mode": ["lng", "lng", "pipeline"],
+            "unit": ["nm", "nm", "km"],
+            "distance": [6000.0, 11000.0, 650.0],
+        }
     )
-    routes = transport.load_routes(path).set_index(["iso3", "mode"])
+    routes = transport.load_routes(table).set_index(["iso3", "mode"])
     assert tuple(routes.loc[("QAT", "lng"), ["low", "high"]]) == (6000, 11000)

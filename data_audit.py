@@ -4,7 +4,7 @@ import pandas as pd
 
 import data_processing as dp
 
-EMISSION_SOURCES = ("edgar", "climate_trace", "shen_reported", "shen_satellite")
+EMISSION_SOURCES = ("iea", "edgar", "climate_trace", "shen_reported", "shen_satellite")
 
 
 def eu_reconciliation(year: int) -> pd.DataFrame:
@@ -30,12 +30,18 @@ def us_eu_lng_crosscheck(years: range) -> pd.DataFrame:
 
 
 def emission_estimates(year: int) -> pd.DataFrame:
-    """Return oil-and-gas CH4 (kt) by country from each source for one year (Shen: 2019)."""
+    """Return oil-and-gas CH4 (kt) by country from each source (Shen: 2019; IEA: 2025).
+
+    IEA is upstream oil and gas, including satellite-detected large emitters.
+    """
     edgar = dp.edgar_oil_gas_ch4()
     trace = dp.climate_trace_production()
     shen = dp.shen2023().dropna(subset=["iso3"]).set_index("iso3")
+    iea = dp.iea_methane()
+    iea_upstream = iea.set_index("iso3")["upstream_total_kt"] if iea is not None else None
     table = pd.DataFrame(
         {
+            "iea": iea_upstream,
             "edgar": edgar[edgar["year"].eq(year)].set_index("iso3")["ch4_kt"],
             "climate_trace": trace[trace["year"].eq(year)].set_index("iso3")["ch4_kt"],
             "shen_reported": shen["oilgas_reported_kt"],
@@ -149,7 +155,128 @@ DATASET_NOTES = [
         "mtpa",
         "Nameplate liquefaction capacity by status; not available or spare supply",
     ),
+    (
+        "IEA Methane Tracker 2026",
+        "2025",
+        "kt CH4",
+        "Model estimates split by oil and gas, upstream and downstream, plus satellite-detected "
+        "large emitters (not split by fuel); raw files not redistributed, country totals kept",
+    ),
+    (
+        "IEA methane abatement 2025",
+        "2025 (no year column in the file)",
+        "kt CH4, USD/MBtu",
+        "Marginal abatement cost steps by country and measure; repeated measures are cost "
+        "steps; two fully repeated rows sit in the 'Other' aggregate (0.01 kt each)",
+    ),
+    (
+        "GEM GGIT LNG terminals and pipelines",
+        "October 2026; November 2025",
+        "mtpa; km",
+        "Unit-level status, capacity, planned start years and coordinates; pipeline lengths "
+        "known or estimated from route geometry",
+    ),
+    (
+        "GEM GOGET",
+        "March 2026",
+        "million m3/y, million bbl/y",
+        "Field-level output covers national production unevenly and new fields rarely state a "
+        "start year or output (see goget_coverage, goget_new_fields): not used for projections",
+    ),
+    (
+        "Energy Institute Statistical Review 2026",
+        "2000-2025",
+        "bcm",
+        "LNG exports by country (GIIGNL, S&P Global); used only to check Qatar's LNG share",
+    ),
 ]
+
+
+GOGET_GAS_UNIT = "million m³/y"
+
+
+def goget_coverage(year: int) -> pd.DataFrame:
+    """Compare GOGET field-level gas output with EIA national production for EU suppliers.
+
+    Each field contributes its latest reported gas volume (the largest gas row in that
+    year, to avoid counting gas and sales gas twice). Low coverage means GOGET cannot serve
+    as a country production base.
+    """
+    _, production = dp.goget_fields()
+    gas = production[
+        production["Units (converted)"].eq(GOGET_GAS_UNIT)
+        & production["Fuel description"].str.contains("gas", case=False, na=False)
+        & production["Data Year"].le(year)
+    ]
+    by_field = gas.groupby(["iso3", "Unit ID", "Data Year"])["Quantity (converted)"].max()
+    by_field = by_field.reset_index().sort_values("Data Year").groupby("Unit ID").tail(1)
+    eia = dp.eia_international()
+    national = eia[eia["year"].eq(year)].set_index("iso3")["gas_production_bcm"]
+    suppliers = dp.eu_supplier_shares(year)["iso3"].unique()
+    rows = []
+    for iso3 in suppliers:
+        fields = by_field[by_field["iso3"].eq(iso3)]
+        goget_bcm = fields["Quantity (converted)"].sum() / 1000
+        rows.append(
+            {
+                "iso3": iso3,
+                "fields_with_gas_data": len(fields),
+                "median_data_year": fields["Data Year"].median(),
+                "goget_gas_bcm": goget_bcm,
+                "eia_production_bcm": national.get(iso3),
+                "coverage": goget_bcm / national.get(iso3) if national.get(iso3) else None,
+            }
+        )
+    return pd.DataFrame(rows).sort_values("eia_production_bcm", ascending=False)
+
+
+def goget_new_fields() -> pd.DataFrame:
+    """Share of GOGET fields not yet producing that state a start year or an output estimate."""
+    main, production = dp.goget_fields()
+    new = main[main["Status"].isin(["in-development", "discovered"])]
+    with_output = set(production["Unit ID"])
+    rows = []
+    for status, group in new.groupby("Status"):
+        rows.append(
+            {
+                "status": status,
+                "fields": len(group),
+                "share_with_start_year": group["Production start year"].notna().mean(),
+                "share_with_production_estimate": group["Unit ID"].isin(with_output).mean(),
+            }
+        )
+    return pd.DataFrame(rows)
+
+
+def lng_capacity_crosscheck() -> pd.DataFrame:
+    """Compare LNG export capacity from the full GGIT file with GEM's public summary (mtpa)."""
+    full = dp.lng_export_capacity().set_index("iso3")
+    summary = dp.gem_lng_capacity_summary().dropna(subset=["iso3"]).set_index("iso3")
+    table = pd.DataFrame(
+        {
+            "operating_file": full["operating"],
+            "operating_summary": summary["Operating"],
+            "construction_file": full["construction"],
+            "construction_summary": summary["Construction"],
+        }
+    ).dropna(how="all")
+    return table.rename_axis("iso3").reset_index()
+
+
+def hormuz_lng_share() -> pd.DataFrame:
+    """Qatar's and the UAE's share of world LNG exports (Energy Institute), by year."""
+    ei = dp.ei_lng_exports()
+    if ei is None:
+        return pd.DataFrame()
+    wide = ei.pivot(index="year", columns="iso3", values="bcm")
+    out = pd.DataFrame(
+        {
+            "world_lng_exports_bcm": wide["WLD"],
+            "qatar_share": wide["QAT"] / wide["WLD"],
+            "qatar_uae_share": (wide["QAT"] + wide["ARE"]) / wide["WLD"],
+        }
+    )
+    return out.reset_index()
 
 
 def dataset_notes() -> pd.DataFrame:

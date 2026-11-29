@@ -456,3 +456,208 @@ def gem_lng_capacity_summary() -> pd.DataFrame:
     status = [c for c in raw.columns if c not in {"country", "iso3"}]
     raw[status] = raw[status].apply(pd.to_numeric, errors="coerce").fillna(0.0)
     return raw
+
+
+# --- Hand-downloaded files ------------------------------------------------------------------
+# GEM files are stored in data/raw/manual/. IEA and Energy Institute files are kept in
+# data/raw/restricted/ (not committed); write_derived() turns them into the small country
+# tables in data/derived/, which the analysis reads.
+
+IEA_NAMES = {"Congo": "Republic of the Congo"}
+IEA_UPSTREAM_SECTORS = {"Conventional", "Offshore", "Unconventional"}
+
+
+def _latest(folder: Path, pattern: str) -> Path | None:
+    """Return the last file matching a pattern in a folder, or None."""
+    matches = sorted(folder.glob(pattern))
+    return matches[-1] if matches else None
+
+
+def iso3_from_iea_names(names: pd.Series) -> pd.Series:
+    """Map IEA country names to ISO3 codes; regions and aggregates give NaN."""
+    lookup = countries().set_index("name")["iso3"]
+    return names.replace(IEA_NAMES).map(lookup)
+
+
+def _iea_fuel_segment(hydrocarbon: str, sector: str) -> str:
+    """Label an IEA emissions row as fuel_segment, e.g. gas_upstream or satellite_downstream."""
+    if sector.startswith("Satellite"):
+        return "satellite_" + sector.split(" - ")[1]
+    segment = "upstream" if sector in IEA_UPSTREAM_SECTORS else "downstream"
+    return f"{hydrocarbon.lower()}_{segment}"
+
+
+def derive_iea_methane(path: Path) -> pd.DataFrame:
+    """Country methane (kt CH4) from the IEA oil and gas file, by fuel and segment.
+
+    Upstream is conventional, offshore and unconventional production. Satellite-detected
+    large emitters are not split by fuel in the IEA file, so they stay separate.
+    """
+    raw = pd.read_csv(path, sep=";")
+    if set(raw["Unit"]) != {"Thousand tonnes"} or raw["Year"].nunique() != 1:
+        raise ValueError("Expected one year of IEA methane data in thousand tonnes.")
+    raw["iso3"] = iso3_from_iea_names(raw["Region"])
+    raw = raw.dropna(subset=["iso3"])
+    pairs = zip(raw["Hydrocarbon"], raw["Sector"], strict=True)
+    raw["column"] = [_iea_fuel_segment(hydrocarbon, sector) for hydrocarbon, sector in pairs]
+    table = raw.pivot_table(
+        index=["iso3", "Year"], columns="column", values="Value", aggfunc="sum", fill_value=0.0
+    )
+    table.columns = [f"{name}_kt" for name in table.columns]
+    return table.reset_index().rename(columns={"Year": "year"})
+
+
+def derive_iea_abatement(path: Path) -> pd.DataFrame:
+    """Country abatement potential (kt CH4) in total and at no net cost, by fuel and segment.
+
+    The file has no year column; it is the IEA 2025 abatement assessment. Rows repeating
+    the same measure are cost steps and are summed, not removed. Satellite-detected
+    emitters are labelled separately, as in derive_iea_methane.
+    """
+    raw = pd.read_csv(path)
+    raw["iso3"] = iso3_from_iea_names(raw["country"])
+    raw = raw.dropna(subset=["iso3"])
+    satellite = raw["source"].str.startswith("Satellite")
+    raw["fuel"] = raw["type"].str.lower().where(~satellite, "satellite")
+    raw["segment"] = raw["segment"].str.lower()
+    raw["no_net_cost_kt"] = raw["savings (kt)"].where(raw["cost (USD/MBtu)"].le(0), 0.0)
+    table = raw.groupby(["iso3", "segment", "fuel"], as_index=False).agg(
+        total_kt=("savings (kt)", "sum"), no_net_cost_kt=("no_net_cost_kt", "sum")
+    )
+    return table
+
+
+def derive_ei_lng_exports(path: Path) -> pd.DataFrame:
+    """Return LNG exports (bcm) of Qatar, the UAE and the world, 2024-2025 (EI 2026)."""
+    raw = pd.read_excel(path, sheet_name="Gas - LNG exports bcm", header=None, engine="calamine")
+    header = raw.index[raw.iloc[:, 0].eq("Billion cubic metres")][0]
+    years = raw.iloc[header, 1:]
+    table = raw.iloc[header + 1 :].set_index(0)
+    keep = {"Qatar": "QAT", "United Arab Emirates": "ARE", "Total LNG exports": "WLD"}
+    # Each year label appears again over the growth-rate and share columns: keep the first.
+    numeric = pd.to_numeric(years, errors="coerce").dropna()
+    columns = {int(year): column for column, year in reversed(list(numeric.items()))}
+    rows = [
+        {"iso3": iso3, "year": year, "bcm": table.at[label, columns[year]]}
+        for label, iso3 in keep.items()
+        for year in (2024, 2025)
+    ]
+    return pd.DataFrame(rows)
+
+
+DERIVED_TABLES = {
+    "iea_methane_2025.csv": ("*ch4_emissions_by_production_source*.csv", derive_iea_methane),
+    "iea_abatement_2025.csv": ("*methane-abatement*.csv", derive_iea_abatement),
+    "ei_lng_exports.csv": ("EI-Stats-Review-ALL-data*.xlsx", derive_ei_lng_exports),
+}
+
+
+def write_derived() -> list[str]:
+    """Write data/derived/ tables from the restricted raw files present; return those written."""
+    config.DATA_DERIVED.mkdir(parents=True, exist_ok=True)
+    written = []
+    for name, (pattern, derive) in DERIVED_TABLES.items():
+        source = _latest(config.DATA_RAW / "restricted", pattern)
+        if source is not None:
+            derive(source).round(4).to_csv(config.DATA_DERIVED / name, index=False)
+            written.append(name)
+    return written
+
+
+def _derived(name: str) -> pd.DataFrame | None:
+    """Read a derived table, or return None if it has not been created."""
+    path = config.DATA_DERIVED / name
+    return pd.read_csv(path) if path.exists() else None
+
+
+def iea_methane() -> pd.DataFrame | None:
+    """IEA methane by country (kt), with gas-attributed upstream emissions (ch4_kt).
+
+    Satellite-detected upstream emitters are allocated to gas by the country's gas share of
+    fuel-specific upstream emissions.
+    """
+    table = _derived("iea_methane_2025.csv")
+    if table is None:
+        return None
+    fuel = table["gas_upstream_kt"] + table["oil_upstream_kt"]
+    gas_share = (table["gas_upstream_kt"] / fuel).where(fuel.gt(0), 0.0)
+    table["gas_share_upstream"] = gas_share
+    table["ch4_kt"] = table["gas_upstream_kt"] + gas_share * table["satellite_upstream_kt"]
+    table["upstream_total_kt"] = fuel + table["satellite_upstream_kt"]
+    return table
+
+
+def iea_abatement() -> pd.DataFrame | None:
+    """IEA abatement potential by country, segment and fuel (kt CH4), or None."""
+    return _derived("iea_abatement_2025.csv")
+
+
+def ei_lng_exports() -> pd.DataFrame | None:
+    """Energy Institute LNG exports (bcm) for Qatar, the UAE and the world, or None."""
+    return _derived("ei_lng_exports.csv")
+
+
+def _gem_manual(pattern: str) -> Path:
+    """Return the stored GEM file matching a pattern, or raise if it has not been imported."""
+    path = _latest(config.DATA_RAW / "manual", pattern)
+    if path is None:
+        raise FileNotFoundError(f"No GEM file matching {pattern}; run main.py --manual-folder.")
+    return path
+
+
+@cache
+def ggit_lng_terminals() -> pd.DataFrame:
+    """GEM GGIT LNG terminal units with ISO3 codes, capacity (mtpa) and start years."""
+    path = _gem_manual("*GGIT*LNG*Terminals*.xlsx")
+    raw = pd.read_excel(path, sheet_name="LNG Terminals", engine="calamine")
+    names = countries().set_index("name")["iso3"]
+    raw["iso3"] = raw["Country/Area"].map(names)
+    for column in ("CapacityinMtpa", "LatestPlannedStartYear", "Latitude", "Longitude"):
+        raw[column] = pd.to_numeric(raw[column], errors="coerce")
+    return raw
+
+
+def lng_export_capacity(year: int | None = None) -> pd.DataFrame:
+    """Operating and under-construction LNG export capacity (mtpa) by country.
+
+    With a year, construction units count only if their latest planned start is no later
+    than that year (units with no planned start year are counted).
+    """
+    units = ggit_lng_terminals()
+    units = units[units["FacilityType"].eq("export") & units["iso3"].notna()]
+    building = units["Status"].eq("construction")
+    if year is not None:
+        building &= (
+            units["LatestPlannedStartYear"].le(year) | units["LatestPlannedStartYear"].isna()
+        )
+    table = pd.DataFrame(
+        {
+            "operating": units[units["Status"].eq("operating")]
+            .groupby("iso3")["CapacityinMtpa"]
+            .sum(),
+            "construction": units[building].groupby("iso3")["CapacityinMtpa"].sum(),
+        }
+    ).fillna(0.0)
+    return table.rename_axis("iso3").reset_index()
+
+
+@cache
+def ggit_pipelines() -> pd.DataFrame:
+    """GEM GGIT gas pipeline segments with known and estimated lengths (km)."""
+    path = _gem_manual("*GGIT*Pipelines*.xlsx")
+    raw = pd.read_excel(path, sheet_name="Pipelines", engine="calamine")
+    for column in ("LengthKnownKm", "LengthEstimateKm", "LengthMergedKm", "CapacityBcm/y"):
+        raw[column] = pd.to_numeric(raw[column], errors="coerce")
+    return raw
+
+
+@cache
+def goget_fields() -> tuple[pd.DataFrame, pd.DataFrame]:
+    """GEM GOGET field-level main data and production data."""
+    path = _gem_manual("Global-Oil-and-Gas-Extraction-Tracker*.xlsx")
+    main = pd.read_excel(path, sheet_name="Field-level main data", engine="calamine")
+    production = pd.read_excel(path, sheet_name="Field-level production data", engine="calamine")
+    names = countries().set_index("name")["iso3"]
+    main["iso3"] = main["Country/Area"].map(names)
+    production["iso3"] = production["Country/Area"].map(names)
+    return main, production

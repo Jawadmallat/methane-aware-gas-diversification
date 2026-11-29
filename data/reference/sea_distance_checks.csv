@@ -1,0 +1,3 @@
+check_id,origin,origin_lat,origin_lon,destination_terminal,waypoints,reference_km,source_id,location
+new_orleans_rotterdam,"New Orleans, US (approximate port position)",29.95,-90.07,Gate LNG Terminal,mississippi_mouth;dry_tortugas;florida_strait;florida_east;grand_bahama_off;ushant;dover,8990,NETL2019,"Exhibit 5-10, Ocean Transport Distances (Sea-Distances.org, 2016), PDF p. 26"
+oran_rotterdam,"Oran, Algeria (approximate port position)",35.71,-0.64,Gate LNG Terminal,gibraltar;st_vincent;roca;finisterre;ushant;dover,2956,NETL2019,"Exhibit 5-10, Ocean Transport Distances (Sea-Distances.org, 2016), PDF p. 26"

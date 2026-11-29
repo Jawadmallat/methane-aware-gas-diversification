@@ -42,18 +42,21 @@ LICENCES = {
     "climate_trace": "CC BY 4.0 (Climate TRACE)",
     "shen2023": "CC BY 4.0 (Nature Communications open access)",
     "gem": "CC BY 4.0 (Global Energy Monitor)",
-    "iea": "CC BY-SA 4.0 (IEA Methane Tracker datasets)",
+    "iea": "IEA Methane Tracker: CC BY 4.0 on the data page; IEA terms exclude data explorers",
+    "ei": "Energy Institute Statistical Review: terms not verified",
 }
 
-# Files that must be downloaded by hand (form or login), with the pattern used to find them.
+# Files that must be downloaded by hand (form or login): pattern (searched in subfolders),
+# licence and whether the raw file may be redistributed in this repository. Files that may
+# not are kept in data/raw/restricted/ (git-ignored); only derived tables are committed.
 MANUAL_FILES = {
-    "gem_goget": ("Global-Oil-and-Gas-Extraction-Tracker*.xlsx", "gem"),
-    "gem_ggit_lng": ("*GGIT*LNG*Terminals*.xlsx", "gem"),
-    "gem_ggit_pipelines": ("*GGIT*Pipelines*.xlsx", "gem"),
-    "gem_gmet": ("*GMET*.xlsx", "gem"),
-    "iea_oil_gas_methane": ("*[Oo]il*[Gg]as*methane*.csv", "iea"),
-    "iea_abatement": ("*abatement*.csv", "iea"),
-    "iea_gas_prices": ("*gas*price*.csv", "iea"),
+    "gem_goget": ("Global-Oil-and-Gas-Extraction-Tracker*.xlsx", "gem", True),
+    "gem_ggit_lng": ("*GGIT*LNG*Terminals*.xlsx", "gem", True),
+    "gem_ggit_pipelines": ("*GGIT*Pipelines*.xlsx", "gem", True),
+    "iea_oil_gas_methane": ("*ch4_emissions_by_production_source*.csv", "iea", False),
+    "iea_abatement": ("*methane-abatement*.csv", "iea", False),
+    "iea_gas_prices": ("*avg_gas_prices*.csv", "iea", False),
+    "ei_statistical_review": ("EI-Stats-Review-ALL-data*.xlsx", "ei", False),
 }
 
 
@@ -223,18 +226,23 @@ def download_gem_lng_summary() -> list[dict]:
 
 
 def import_manual_files(folder: Path) -> tuple[list[dict], list[str]]:
-    """Copy hand-downloaded files into data/raw/manual and list any that are missing."""
+    """Copy hand-downloaded files into data/raw and list any that are missing.
+
+    Redistributable files go to data/raw/manual/, the others to data/raw/restricted/.
+    The originals are not modified.
+    """
     rows, missing = [], []
-    for dataset, (pattern, licence_key) in MANUAL_FILES.items():
-        matches = sorted(folder.glob(pattern)) if folder.is_dir() else []
+    for dataset, (pattern, licence_key, redistribute) in MANUAL_FILES.items():
+        matches = sorted(folder.rglob(pattern)) if folder.is_dir() else []
         if not matches:
             missing.append(f"{dataset} ({pattern})")
             continue
         source = matches[-1]
-        target = config.DATA_RAW / "manual" / source.name
+        target = config.DATA_RAW / ("manual" if redistribute else "restricted") / source.name
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(source, target)
-        rows.append(manifest_row(dataset, target, "manual download", licence_key, source.name))
+        note = source.name if redistribute else f"{source.name}; not redistributed"
+        rows.append(manifest_row(dataset, target, "manual download", licence_key, note))
     return rows, missing
 
 
@@ -247,8 +255,8 @@ def write_manifest(rows: list[dict]) -> None:
     new.sort_values("file").to_csv(MANIFEST, index=False)
 
 
-def run_all(manual_folder: Path | None = None) -> list[str]:
-    """Download every open dataset, import manual files and return the missing ones."""
+def run_all() -> None:
+    """Download every open dataset and update the manifest."""
     rows = []
     for step in (
         download_eurostat,
@@ -261,9 +269,12 @@ def run_all(manual_folder: Path | None = None) -> list[str]:
     ):
         print(f"  {step.__name__}")
         rows += step()
-    missing = []
-    if manual_folder is not None:
-        manual_rows, missing = import_manual_files(manual_folder)
-        rows += manual_rows
     write_manifest(rows)
+
+
+def import_manual(folder: Path) -> list[str]:
+    """Import hand-downloaded files, update the manifest and return the missing ones."""
+    rows, missing = import_manual_files(folder)
+    if rows:
+        write_manifest(rows)
     return missing
