@@ -23,12 +23,25 @@ manifest records the SHA-256 of the full download as well.
 
 ## Datasets downloaded by hand (form or login)
 
-Place the files in a folder and run `python main.py --refresh --manual-folder <folder>`.
-They are copied to `data/raw/manual/`.
+Place the files in a folder (subfolders are searched) and run
+`python main.py --manual-folder <folder>`. The originals are not modified.
 
-| Dataset | Where | Licence |
-|---|---|---|
-| GEM Global Oil and Gas Extraction Tracker (March 2026) | globalenergymonitor.org, download form | CC BY 4.0 |
-| GEM Global Gas Infrastructure Tracker: LNG Terminals (October 2026), Pipelines (November 2025) | globalenergymonitor.org, download form | CC BY 4.0 |
-| GEM Global Methane Emitters Tracker (December 2025) | globalenergymonitor.org, download form | CC BY 4.0 (plume data excluded) |
-| IEA Methane Tracker 2026: oil and gas methane emissions 2025, methane abatement 2025, average gas prices 2025 | iea.org, free account | CC BY-SA 4.0 |
+| Dataset | Where | Licence | Stored |
+|---|---|---|---|
+| GEM Global Oil and Gas Extraction Tracker (March 2026) | globalenergymonitor.org, download form | CC BY 4.0 | `raw/manual/` |
+| GEM Global Gas Infrastructure Tracker: LNG Terminals (October 2026), Pipelines (November 2025) | globalenergymonitor.org, download form | CC BY 4.0 | `raw/manual/` |
+| IEA Methane Tracker 2026: oil and gas methane emissions 2025, methane abatement 2025, average gas prices 2025 | iea.org, free account | CC BY 4.0 on the data page, but IEA's general terms exclude data explorers | not redistributed |
+| Energy Institute Statistical Review of World Energy 2026, consolidated dataset | energyinst.org | terms not verified (the site blocks automated access) | not redistributed |
+
+Raw IEA and Energy Institute files are copied to `raw/restricted/`, which git ignores; their
+hashes are in the manifest. `data_processing.write_derived()` turns them into the small
+country tables in `derived/`, which the analysis reads and which are committed:
+
+| File | Content |
+|---|---|
+| `derived/iea_methane_2025.csv` | kt CH4 by country: gas and oil, upstream and downstream, and satellite-detected large emitters (not split by fuel in the IEA file). Based on IEA (2026) Methane Tracker data, aggregated by the authors |
+| `derived/iea_abatement_2025.csv` | kt CH4 abatable by country, segment and fuel, in total and at no net cost (cost <= 0 USD/MBtu). Repeated measure rows are cost steps and are summed; the file's two fully repeated rows are 0.01 kt each in IEA's "Other" aggregate, which is not used |
+| `derived/ei_lng_exports.csv` | LNG exports (bcm) of Qatar, the UAE and the world, 2024-2025 (EI 2026) |
+
+The IEA gas price file is imported for provenance only: IEA's net abatement costs already
+value recovered gas at its 2025 regional prices.
