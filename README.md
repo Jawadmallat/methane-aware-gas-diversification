@@ -113,6 +113,10 @@ pixi run -e docs paper
 pixi run -e docs slides
 ```
 
+## Labs
+
+`labs/` holds the course lab notebooks that use the project data (see `labs/README.md`).
+
 ## Licence
 
 Code: MIT (see `LICENSE`). Data files keep their providers' licences (`data/README.md`).
