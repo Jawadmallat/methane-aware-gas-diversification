@@ -7,3 +7,7 @@ Avoiding the worst feasible mix (lowest vs highest),gwp20,2030,-7.06594172575079
 US methane rules cut US upstream methane by 30%,gwp20,2030,-0.9977254690285038,scenario_min_mix.csv: US share,-8.214477270825173,-410.72386354125865,-657.1581816660138,-821.4477270825173
 Tighter diversification (country cap 30% instead of 40%),gwp20,2030,2.5054546625563674,share_cap_frontier.csv,20.62791921979518,1031.395960989759,1650.2335375836146,2062.791921979518
 "Measurement uncertainty (5-95% width of lowest mix, reducible by MRV)",gwp20,2030,6.296072256795477,uncertainty_split.csv,51.836846962801005,2591.84234814005,4146.947757024081,5183.6846962801
+"Supplier abatement at no net cost (IEA 2025 measures), 2024 mix",gwp20,2030,-2.749016596958857,"iea_no_net_cost_abatement.csv; fixed mix, 2030 volume",-22.63321429974899,-1131.6607149874494,-1810.657143979919,-2263.321429974899
+"Supplier abatement at pledge level (-30% upstream methane), 2024 mix",gwp20,2030,-2.2249833209751957,"fixed mix, 2030 volume",-18.318741462932127,-915.9370731466064,-1465.4993170345701,-1831.8741462932128
+"Supplier abatement at no net cost (IEA 2025 measures), pro-rata 2030 mix",gwp20,2030,-3.044500021216644,"iea_no_net_cost_abatement.csv; fixed mix, 2030 volume",-25.065989594975857,-1253.299479748793,-2005.2791675980686,-2506.598959497586
+"Supplier abatement at pledge level (-30% upstream methane), pro-rata 2030 mix",gwp20,2030,-3.1333394327374737,"fixed mix, 2030 volume",-25.797422588664915,-1289.8711294332456,-2063.793807093193,-2579.7422588664913
