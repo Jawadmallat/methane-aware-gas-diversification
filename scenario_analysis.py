@@ -18,8 +18,8 @@ FRONTIER_CAPS = np.round(np.arange(0.25, 1.0001, 0.05), 2)
 
 
 def supplier_universe(eu_base: pd.DataFrame) -> pd.DataFrame:
-    """All supplier-mode pairs: 2024 EU suppliers plus Atlantic LNG exporters with new capacity."""
-    new = pd.DataFrame({"iso3": sorted(sc.ATLANTIC_LNG), "mode": "lng"})
+    """All supplier-mode pairs: 2024 EU suppliers plus Atlantic- or Suez-route LNG exporters."""
+    new = pd.DataFrame({"iso3": sorted(sc.EUROPE_ROUTE_LNG), "mode": "lng"})
     return pd.concat([eu_base[["iso3", "mode"]], new]).drop_duplicates().reset_index(drop=True)
 
 

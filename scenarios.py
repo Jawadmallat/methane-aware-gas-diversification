@@ -15,8 +15,8 @@ import config
 import data_processing as dp
 
 HORMUZ_EXPORTERS = {"QAT", "ARE"}
-# New LNG capacity oriented to the Atlantic or Suez routes (Pacific projects excluded).
-ATLANTIC_LNG = {"USA", "QAT", "ARE", "OMN", "NGA", "MOZ"}
+# LNG exporters on Atlantic or Suez routes to Europe (Pacific projects excluded).
+EUROPE_ROUTE_LNG = {"USA", "QAT", "ARE", "OMN", "NGA", "MOZ"}
 QATAR_DAMAGED_SHARE = 12.8 / 77.1  # trains 4 and 6 (12.8 mtpa) of 77.1 mtpa operating
 DEMAND_FACTOR = {2030: 0.85, 2035: 0.70}  # assumed EU import demand vs 2024
 PLEDGE_FACTOR = 0.70  # upstream methane cut of 30% (Global Methane Pledge level)
@@ -29,7 +29,7 @@ class Scenario:
 
     name: str
     hormuz_open: bool
-    capture_share: float  # share of new Atlantic LNG the EU can contract (kappa)
+    capture_share: float  # share of new Atlantic- or Suez-route LNG the EU can contract (kappa)
 
 
 SCENARIOS = (
@@ -40,12 +40,12 @@ SCENARIOS = (
 
 
 def lng_growth(year: int) -> pd.Series:
-    """Capacity growth ratio for Atlantic LNG exporters by a target year (GEM GGIT units).
+    """Capacity growth ratio of Atlantic- or Suez-route LNG exporters by a year (GEM GGIT units).
 
     (operating + under construction with a planned start by that year) / operating.
     """
     gem = dp.lng_export_capacity(year).set_index("iso3")
-    gem = gem.loc[gem.index.isin(ATLANTIC_LNG) & gem["operating"].gt(0)]
+    gem = gem.loc[gem.index.isin(EUROPE_ROUTE_LNG) & gem["operating"].gt(0)]
     return (gem["operating"] + gem["construction"]) / gem["operating"]
 
 
@@ -60,7 +60,7 @@ def lng_export_base(year: int) -> pd.Series:
     years = pd.to_datetime(raw["Date"]).dt.year
     us = raw.loc[years.eq(year), "Liquefied U.S. Natural Gas Exports (MMcf)"].item()
     totals.loc["USA"] = us * dp.MMCF_TO_BCM
-    return totals.reindex(sorted(ATLANTIC_LNG))
+    return totals.reindex(sorted(EUROPE_ROUTE_LNG))
 
 
 def availability(
