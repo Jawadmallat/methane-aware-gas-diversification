@@ -28,5 +28,12 @@ tectonic = ">=0.15"
 paper = { cmd = "tectonic -X compile main.tex", cwd = "paper" }
 slides = { cmd = "tectonic -X compile slides.tex", cwd = "slides" }
 
+[feature.labs.dependencies]
+jupyter = ">=1.1"
+
+[feature.labs.tasks]
+lab5 = { cmd = "jupyter nbconvert --to notebook --execute --inplace lab5.ipynb", cwd = "labs" }
+
 [environments]
 docs = { features = ["docs"], no-default-feature = true }
+labs = { features = ["labs"] }
