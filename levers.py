@@ -21,15 +21,30 @@ def mt_per_year(delta_g_per_mj: float, volume_bcm: float) -> float:
     return delta_g_per_mj * volume_bcm * GCV_MJ_PER_M3 / 1000
 
 
-def prorata_intensity(supply, components, pathway, year, gwp, demand) -> float:
-    """Intensity of a mix proportional to availability (no methane criterion in procurement)."""
+def prorata_mix(supply, components, pathway, year, gwp, demand) -> pd.DataFrame | None:
+    """Mix proportional to availability (no methane criterion), with shares and DI.
+
+    Returns None if available supply cannot meet demand.
+    """
     table = supply.merge(
         scenario_analysis.with_intensity(components, pathway, year, gwp), on=["iso3", "mode"]
     ).dropna(subset=["di"])
     if table["available_bcm"].sum() < demand:
-        return np.nan
-    weights = table["available_bcm"] / table["available_bcm"].sum()
-    return float((weights * table["di"]).sum())
+        return None
+    table["share"] = table["available_bcm"] / table["available_bcm"].sum()
+    return table[["iso3", "mode", "share", "di"]]
+
+
+def prorata_intensity(supply, components, pathway, year, gwp, demand) -> float:
+    """Intensity of a mix proportional to availability (no methane criterion in procurement)."""
+    mix = prorata_mix(supply, components, pathway, year, gwp, demand)
+    return np.nan if mix is None else float((mix["share"] * mix["di"]).sum())
+
+
+def base_mix(eu_base: pd.DataFrame, components: pd.DataFrame) -> pd.DataFrame:
+    """The observed 2024 EU import mix (volume shares over suppliers with an intensity)."""
+    table = eu_base.merge(components[["iso3", "mode"]], on=["iso3", "mode"])
+    return table.assign(share=table["bcm"] / table["bcm"].sum())[["iso3", "mode", "share"]]
 
 
 def us_rule_effect(mix: pd.DataFrame, components: pd.DataFrame, year: int, gwp: str) -> float:
@@ -96,6 +111,11 @@ def lever_table(eu_base, pipeline, components, grid, split, year=2030, gwp="gwp1
     epistemic = split[split["year"].eq(year) & split["gwp"].eq(gwp)].iloc[0]
     abatement = no_net_cost_abatement()
     abatable = None if abatement is None else abatement.set_index("iso3")["share"]
+    pledge_cut = pd.Series(1 - sc.PLEDGE_FACTOR, index=components["iso3"].unique())
+    other_mixes = {
+        "2024 mix": base_mix(eu_base, components),
+        "pro-rata 2030 mix": prorata_mix(supply, components, "bau", year, gwp, demand),
+    }
     rows = [
         (
             "Methane criterion in procurement (lowest-intensity mix vs pro-rata mix)",
@@ -140,6 +160,23 @@ def lever_table(eu_base, pipeline, components, grid, split, year=2030, gwp="gwp1
             "uncertainty_split.csv",
         ),
     ]
+    for label, mix in other_mixes.items():
+        rows.append(
+            (
+                f"Supplier abatement at no net cost (IEA 2025 measures), {label}",
+                abatement_effect(mix, components, abatable, gwp)
+                if abatable is not None and mix is not None
+                else np.nan,
+                "iea_no_net_cost_abatement.csv; fixed mix, 2030 volume",
+            )
+        )
+        rows.append(
+            (
+                f"Supplier abatement at pledge level (-30% upstream methane), {label}",
+                abatement_effect(mix, components, pledge_cut, gwp) if mix is not None else np.nan,
+                "fixed mix, 2030 volume",
+            )
+        )
     table = pd.DataFrame(rows, columns=["lever", "intensity_change_g_per_mj", "source"])
     table["mt_co2e_per_year"] = table["intensity_change_g_per_mj"].apply(
         lambda d: mt_per_year(d, demand)

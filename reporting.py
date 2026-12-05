@@ -42,6 +42,9 @@ def collect() -> dict[str, str]:
     n["EUNamedImports"] = fmt(rec["origin"])
     n["EUIntraImports"] = fmt(rec["intra_eu"])
     n["EUUnspecifiedImports"] = fmt(rec["unspecified"])
+    trend = table("eu_import_trend").set_index("year")["named_imports_bcm"]
+    n["ImportsPeakYear"] = str(trend.idxmax())
+    n["ImportsFallSincePeak"] = pct(1 - trend.iloc[-1] / trend.max())
     shares = table("portfolio_shares")
     annual = shares[shares["portfolio"].eq(f"EU {config.BASE_YEAR} annual")]
     by_country = annual.groupby("iso3")["bcm"].sum() / annual["bcm"].sum()
@@ -153,6 +156,8 @@ def collect() -> dict[str, str]:
         ("USA", "lng"): "USLNG",
         ("QAT", "lng"): "QatarLNG",
         ("NOR", "lng"): "NorwayLNG",
+        ("NGA", "lng"): "NigeriaLNG",
+        ("IDN", "lng"): "IndonesiaLNG",
     }.items():
         n[f"DI{key}"] = fmt(di[(iso3, mode)], 1)
 
@@ -192,6 +197,10 @@ def collect() -> dict[str, str]:
         "USRules",
         "Diversification",
         "MRV",
+        "NoNetCostBase",
+        "PledgeBase",
+        "NoNetCostProrata",
+        "PledgeProrata",
     )
     for key, value in zip(keys, lev.to_numpy(), strict=True):
         n[f"Lever{key}"] = fmt(abs(value), 0)

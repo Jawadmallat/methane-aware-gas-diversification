@@ -14,6 +14,12 @@ def eu_reconciliation(year: int) -> pd.DataFrame:
     return parts.reset_index()
 
 
+def eu_import_trend(years: range) -> pd.DataFrame:
+    """EU imports from named external origins by year (bcm), the context for the demand path."""
+    rows = [{"year": y, "named_imports_bcm": dp.eu_supplier_shares(y)["bcm"].sum()} for y in years]
+    return pd.DataFrame(rows)
+
+
 def us_eu_lng_crosscheck(years: range) -> pd.DataFrame:
     """Compare Eurostat EU LNG imports from the US with EIA US LNG exports to the EU."""
     imports = dp.eurostat_imports("nrg_ti_gas")
