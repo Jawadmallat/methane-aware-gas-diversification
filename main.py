@@ -44,6 +44,7 @@ def run_audit(year: int) -> None:
     tables = {
         "eu_import_reconciliation": data_audit.eu_reconciliation(year),
         "us_eu_lng_crosscheck": data_audit.us_eu_lng_crosscheck(range(2019, 2026)),
+        "eu_import_trend": data_audit.eu_import_trend(range(2015, year + 1)),
         "source_comparison": data_audit.source_comparison(year),
         "emission_source_coverage": data_audit.coverage(year),
         "climate_trace_carried_forward": data_audit.climate_trace_carried_forward(),
